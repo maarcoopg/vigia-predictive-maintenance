@@ -1,0 +1,24 @@
+# Datos crudos e intermedios: no se redistribuyen (ver README)
+data/raw/
+data/interim/
+
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Caches de Python y herramientas
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
