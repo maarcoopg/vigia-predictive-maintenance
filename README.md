@@ -2,9 +2,25 @@
 
 **Mantenimiento predictivo con datos de sensores en replay.**
 
-vigia estima la vida útil restante (RUL, *Remaining Useful Life*) de motores turbofán a partir de sus sensores y lo presenta como un panel de planta que reproduce datos reales grabados ciclo a ciclo. El objetivo es comparar, en euros, el mantenimiento correctivo, el preventivo y el predictivo con una evaluación sin fugas de datos.
+vigia estima la vida útil restante (RUL, *Remaining Useful Life*) de motores turbofán a partir de sus sensores y lo presenta como un panel de planta que reproduce, ciclo a ciclo, datos simulados por la NASA. El objetivo es comparar, en euros, el mantenimiento correctivo, el preventivo y el predictivo con una evaluación sin fugas de datos.
 
-Estado: **fase 0, reconocimiento de datos.** Resumen del dataset en [`docs/datos.md`](docs/datos.md).
+Estado: **fase 1, modelos de referencia.** Resumen del dataset en [`docs/datos.md`](docs/datos.md) y resultados completos en [`docs/baselines.md`](docs/baselines.md).
+
+## Resultados de referencia
+
+Error medio (MAE) al predecir los ciclos que le quedan a cada motor, con la RUL recortada a 125. Validación cruzada de 5 folds **por motor**, media ± desviación entre folds. El test oficial aún no se ha usado para entrenar, elegir ni evaluar modelos.
+
+| Modelo | FD001 | FD004 |
+|---|---|---|
+| Constante (mediana) | 35,9 ± 0,9 | 32,3 ± 2,2 |
+| Edad (mantenimiento por calendario) | 19,1 ± 4,4 | 27,0 ± 3,0 |
+| Ridge sobre sensores | **12,7 ± 0,5** | **13,2 ± 1,0** |
+
+Limitación principal: Ridge es optimista cuando el fallo se acerca. Con 30-59 ciclos reales por delante, predice de media 17 (FD001) y 20 (FD004) ciclos de más. Es lo primero que debe mejorar el siguiente modelo.
+
+![RUL real y predicha de un motor de FD004](docs/img/baselines_FD004.png)
+
+El motor de la gráfica se elige por regla (el de error mediano) y los modelos no lo vieron al entrenar.
 
 ## Datos
 
@@ -30,7 +46,8 @@ pip install -r requirements.txt
 pip install -e .
 
 python -m vigia.data.profile    # regenera docs/datos.md
-pytest                          # tests del lector
+python -m vigia.run_baselines   # regenera docs/baselines.md, reports/ y docs/img/
+pytest                          # tests
 ```
 
 ## Estructura
@@ -38,7 +55,13 @@ pytest                          # tests del lector
 ```
 src/vigia/data/load.py      lector de train/test/RUL y verificación del zip
 src/vigia/data/profile.py   perfilado del dataset -> docs/datos.md
-tests/                      tests (se saltan si no hay datos)
+src/vigia/data/fault_modes.py  comprobación de los dos modos de fallo
+src/vigia/features/         variables por motor, sin mirar el futuro
+src/vigia/models/           modelos de referencia
+src/vigia/evaluation/       reparto por motores y métricas
+src/vigia/run_baselines.py  evaluación -> docs/baselines.md
+reports/                    resultados en JSON
+tests/                      tests (los que usan el crudo se saltan si falta)
 docs/                       documentación
 data/raw/                   datos crudos (fuera de git)
 ```

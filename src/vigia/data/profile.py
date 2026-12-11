@@ -252,8 +252,8 @@ def build_report(data_dir: Path = CMAPS_DIR) -> str:
       "FD001: s15, s20 y s21 casi no se correlacionan con la RUL, y s7 y s12 "
       "cambian de signo. Una explicación probable es "
       "que FD004 mezcla dos modos de fallo (compresor HPC y ventilador) que "
-      "mueven esos sensores en sentidos distintos; habrá que comprobarlo en la "
-      "fase 1 antes de descartar nada.")
+      "mueven esos sensores en sentidos distintos. La fase 1 lo comprueba y los "
+      "datos lo apoyan (ver [`baselines.md`](baselines.md)): no se descartan.")
     w("")
 
     # ---- 5: RUL test ----

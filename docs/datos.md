@@ -73,7 +73,7 @@ Detalle por sensor en FD001 y FD004. *Valores/régimen* = máximo de valores dis
 | s20 | 120 | 0,70 | 159 | 0,02 |
 | s21 | 4745 | 0,71 | 4684 | 0,03 |
 
-Observación: en FD004 algunos sensores se comportan distinto que en FD001: s15, s20 y s21 casi no se correlacionan con la RUL, y s7 y s12 cambian de signo. Una explicación probable es que FD004 mezcla dos modos de fallo (compresor HPC y ventilador) que mueven esos sensores en sentidos distintos; habrá que comprobarlo en la fase 1 antes de descartar nada.
+Observación: en FD004 algunos sensores se comportan distinto que en FD001: s15, s20 y s21 casi no se correlacionan con la RUL, y s7 y s12 cambian de signo. Una explicación probable es que FD004 mezcla dos modos de fallo (compresor HPC y ventilador) que mueven esos sensores en sentidos distintos. La fase 1 lo comprueba y los datos lo apoyan (ver [`baselines.md`](baselines.md)): no se descartan.
 
 ## 4. RUL verdadera del test
 
