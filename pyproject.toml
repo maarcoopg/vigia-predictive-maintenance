@@ -19,6 +19,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Red de supervivencia. Basta la versión CPU de PyTorch (ver README).
+survival = ["torch>=2.6", "onnx>=1.17", "onnxruntime>=1.20"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

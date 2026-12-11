@@ -49,7 +49,7 @@ def select_units(oof):
 
     Percentil q: floor(q*(n-1)+0.5). maeRank es el rango efectivo / (n-1).
     """
-    errors = (oof.lgbm - oof.rul_uncapped.clip(upper=125)).abs()
+    errors = (oof.p50 - oof.rul_uncapped.clip(upper=125)).abs()
     ranked = errors.groupby(oof.unit).mean().rename('mae').reset_index()
     ranked = ranked.sort_values(['mae', 'unit']).reset_index(drop=True)
     n = len(ranked)
@@ -104,8 +104,8 @@ def build_export(root=REPO_ROOT):
     root = Path(root)
     report = json.loads((root / 'reports/anomaly.json').read_text(encoding='utf-8'))
     fleet = {'schema': 1, 'source': 'NASA C-MAPSS (datos simulados)',
-             'models': {'rul': 'lightgbm', 'risk': None}, 'sensors': {}, 'machines': []}
-    files, used, risk_sources = {}, set(), []
+             'models': {'rul': 'supervivencia', 'risk': 'supervivencia'}, 'sensors': {}, 'machines': []}
+    files, used = {}, set()
     for subset in SUBSETS:
         train = load_train(subset).sort_values(['unit', 'cycle']).reset_index(drop=True)
         directory = root / 'data/interim'
@@ -113,6 +113,12 @@ def build_export(root=REPO_ROOT):
         anomaly = aligned(pd.read_parquet(directory / f'anomaly_{subset}.parquet'), train)
         if not np.array_equal(oof.rul_uncapped, train.rul):
             raise ValueError('RUL sin recortar inconsistente.')
+        # Vida restante, intervalo y riesgo salen del mismo modelo: así la web
+        # no puede decir «quedan 20 ciclos» y a la vez «riesgo bajo a 30».
+        risk = read_risk(directory / f'oof_survival_{subset}.parquet', oof)
+        if risk is None:
+            raise ValueError(f'Predicciones de la red incompletas en {subset}: ejecuta run_survival.')
+        oof = oof.assign(p10=risk.survival_p10, p50=risk.survival, p90=risk.survival_p90)
         selected = select_units(oof)
         wanted = {u for u, _ in selected}
         normalized = {}
@@ -137,7 +143,7 @@ def build_export(root=REPO_ROOT):
             life = len(rows)
             if rows.cycle.tolist() != list(range(1, life + 1)):
                 raise ValueError('Historia no consecutiva.')
-            quantiles = rows[['lgbm_p10', 'lgbm', 'lgbm_p90']].to_numpy()
+            quantiles = rows[['p10', 'p50', 'p90']].to_numpy()
             if (not np.isfinite(quantiles).all() or (quantiles < 0).any()
                     or (quantiles > 125).any() or (np.diff(quantiles, axis=1) < 0).any()):
                 raise ValueError('Cuantiles fuera de rango o cruzados.')
@@ -158,24 +164,11 @@ def build_export(root=REPO_ROOT):
                 'rul': rows.rul_uncapped.astype(int).tolist(),
                 'p10': quantiles[:, 0].tolist(), 'p50': quantiles[:, 1].tolist(),
                 'p90': quantiles[:, 2].tolist(),
-                'risk15': None, 'risk30': None, 'risk50': None,
+                **{f'risk{h}': risk.loc[risk.unit.eq(unit), f'risk_{h}'].tolist() for h in (15, 30, 50)},
                 'score': [None if pd.isna(v) else float(v) for v in a.score],
                 'threshold': float(folds[int(rows.fold.iloc[0])]['threshold']),
                 'alert': a.alert.astype(int).tolist(), 'zones': zone_values(z),
                 'sensors': {s: z[s].round(2).tolist() for s in z}}
-        risk_sources.append((subset, oof))
-    # Leer al final: la generación de predicciones puede terminar durante el ajuste.
-    complete = True
-    for subset, oof in risk_sources:
-        risk = read_risk(root / f'data/interim/oof_survival_{subset}.parquet', oof)
-        complete = complete and risk is not None
-        if risk is not None:
-            for machine in fleet['machines']:
-                if machine['subset'] == subset:
-                    rows = risk[risk.unit.eq(machine['unit'])]
-                    for h in (15, 30, 50):
-                        files[machine['file']][f'risk{h}'] = rows[f'risk_{h}'].tolist()
-    fleet['models']['risk'] = 'supervivencia' if complete else None
     fleet['sensors'] = {s: meta for s, meta in SENSORS.items() if s in used}
     return {'fleet.json': fleet, **files}
 

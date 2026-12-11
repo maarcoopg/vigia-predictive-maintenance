@@ -22,16 +22,17 @@ def test_contract_and_sources(exported):
     assert len(fleet['machines']) == 12
     assert fleet['schema'] == 1
     report = json.loads((REPO_ROOT / 'reports/anomaly.json').read_text(encoding='utf-8'))
-    available = []
     for subset in ('FD001', 'FD004'):
         oof = pd.read_parquet(REPO_ROOT / f'data/interim/oof_{subset}.parquet')
         anomaly = pd.read_parquet(REPO_ROOT / f'data/interim/anomaly_{subset}.parquet')
         risk = read_risk(REPO_ROOT / f'data/interim/oof_survival_{subset}.parquet',
                          oof.sort_values(['unit', 'cycle']).reset_index(drop=True))
-        available.append(risk is not None)
+        assert risk is not None
+        oof = oof.merge(risk[['unit', 'cycle', 'survival', 'survival_p10', 'survival_p90']],
+                        on=['unit', 'cycle'], validate='one_to_one')
         machines = [m for m in fleet['machines'] if m['subset'] == subset]
         # Independent selection calculation, with stable tie-breaking by unit.
-        means = {int(u): np.mean(np.abs(g.lgbm - np.minimum(g.rul_uncapped, 125)))
+        means = {int(u): np.mean(np.abs(g.survival - np.minimum(g.rul_uncapped, 125)))
                  for u, g in oof.groupby('unit')}
         ranked = sorted(means, key=lambda u: (means[u], u))
         positions = [int(np.floor(q * (len(ranked) - 1) + .5))
@@ -47,8 +48,8 @@ def test_contract_and_sources(exported):
             assert m['maeRank'] == positions[i] / (len(ranked) - 1)
             for field in ('rul', 'p10', 'p50', 'p90', 'score', 'alert'):
                 assert len(d[field]) == n
-            for field, column in [('rul', 'rul_uncapped'), ('p10', 'lgbm_p10'),
-                                  ('p50', 'lgbm'), ('p90', 'lgbm_p90')]:
+            for field, column in [('rul', 'rul_uncapped'), ('p10', 'survival_p10'),
+                                  ('p50', 'survival'), ('p90', 'survival_p90')]:
                 np.testing.assert_array_equal(d[field], rows[column])
             assert d['rul'] == list(range(n - 1, -1, -1))
             assert d['score'][:4] == [None] * 4
@@ -70,13 +71,13 @@ def test_contract_and_sources(exported):
                 assert np.isfinite(values).all()
                 np.testing.assert_array_equal(values, np.round(values, 2))
             for h in (15, 30, 50):
-                if risk is None:
-                    assert d[f'risk{h}'] is None
-                else:
-                    values = d[f'risk{h}']
-                    assert len(values) == n and min(values) >= 0 and max(values) <= 1
-                    np.testing.assert_array_equal(values, risk.loc[risk.unit.eq(m['unit']), f'risk_{h}'])
-    assert fleet['models']['risk'] == ('supervivencia' if all(available) else None)
+                values = d[f'risk{h}']
+                assert len(values) == n and min(values) >= 0 and max(values) <= 1
+                np.testing.assert_array_equal(values, risk.loc[risk.unit.eq(m['unit']), f'risk_{h}'])
+                # Coherencia: la mediana llega a h justo cuando el riesgo a h llega al 50 %.
+                clear = np.abs(np.array(values) - .5) > 1e-6
+                np.testing.assert_array_equal((q[1] <= h)[clear], (np.array(values) >= .5)[clear])
+    assert fleet['models'] == {'rul': 'supervivencia', 'risk': 'supervivencia'}
 
 
 def test_fold_normalization_and_zones(exported):
@@ -121,7 +122,7 @@ def test_zone_causality_and_order():
 
 
 def test_selection_ties_and_shuffle():
-    rows = pd.DataFrame({'unit': range(1, 101), 'lgbm': [100.] * 100,
+    rows = pd.DataFrame({'unit': range(1, 101), 'p50': [100.] * 100,
                          'rul_uncapped': [200.] * 100})
     assert [u for u, _ in select_units(rows)] == [6, 26, 46, 65, 85, 95]
     assert select_units(rows) == select_units(rows.sample(frac=1, random_state=8))

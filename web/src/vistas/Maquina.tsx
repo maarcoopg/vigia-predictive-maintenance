@@ -49,7 +49,7 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
   const pico = useMemo(() => { let x = 0; for (let k = 0; k < ciclo; k++) x = Math.max(x, u.score[k] ?? 0); return x; }, [u, ciclo]);
   const techoS = Math.max(100, pico * 1.3), marcas = useMemo(() => MARCAS.filter((v) => v <= techoS), [techoS]);
   const alertado = !!m.alertCycle && m.alertCycle <= ciclo, riesgo = u.risk30?.[i];
-  const error = u.p50[i] - Math.min(TECHO, u.rul[i]);
+  const error = u.p50[i] - u.rul[i];
   const ultimos = Array.from({length: Math.min(10, ciclo)}, (_, k) => ciclo - 1 - k);
   const porZona = useMemo(() => ZONAS.map((z) => ({z, claves: Object.keys(flota.sensors).filter((k) => flota.sensors[k].zone === z && u.sensors[k])})).filter((g) => g.claves.length), [flota, u]);
   const dom = escala(porZona.flatMap((g) => g.claves.map((k) => u.sensors[k])), ciclo);
@@ -73,10 +73,14 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
               {real ? (
                 <motion.div key="r" className="contraste" initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}} exit={{opacity: 0}} transition={{duration: 0.25, ease: [0.22, 1, 0.36, 1]}}>
                   <h3>¿Acierta el modelo?</h3>
-                  <p>{u.rul[i] >= TECHO && u.p50[i] >= 115 ? `Quedan ${ciclos(u.rul[i])} y el modelo responde con su techo de ${TECHO}: para él, una máquina con mucha vida por delante.`
-                    : Math.abs(error) < 5.5 ? `La estimación queda a ${Math.abs(error) < 1 ? 'menos de 1 ciclo' : ciclos(Math.abs(error))} de la vida real.`
-                    : `La estimación se ${error > 0 ? 'pasa' : 'queda corta'} por ${ciclos(Math.abs(error))}. ${error > 0 ? 'Es el error que más importa: avisa más tarde de lo debido.' : 'Avisa antes de lo necesario.'}`}</p>
-                  <p>{Math.min(TECHO, u.rul[i]) >= u.p10[i] && Math.min(TECHO, u.rul[i]) <= u.p90[i] ? 'La vida real cae dentro del intervalo.' : 'La vida real queda fuera del intervalo.'}</p>
+                  {u.rul[i] >= TECHO ? (
+                    <p>Quedan {ciclos(u.rul[i])} y el modelo no responde más de {TECHO}, así que aquí no se puede medir su error exacto. {u.p50[i] >= 115
+                      ? 'Dice que queda mucha vida, y es cierto.' : `Estima ${ciclos(u.p50[i])}: avisa antes de lo necesario.`}</p>
+                  ) : <>
+                    <p>{Math.abs(error) < 5.5 ? `La estimación queda a ${Math.abs(error) < 1 ? 'menos de 1 ciclo' : ciclos(Math.abs(error))} de la vida real.`
+                      : `La estimación se ${error > 0 ? 'pasa' : 'queda corta'} por ${ciclos(Math.abs(error))}. ${error > 0 ? 'Es el error que más importa: avisa más tarde de lo debido.' : 'Avisa antes de lo necesario.'}`}</p>
+                    <p>{u.rul[i] >= u.p10[i] && u.rul[i] <= u.p90[i] ? 'La vida real cae dentro del intervalo.' : 'La vida real queda fuera del intervalo.'}</p>
+                  </>}
                 </motion.div>
               ) : (
                 <motion.div key="s" className="contraste" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 0.2}}>

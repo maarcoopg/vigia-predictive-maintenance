@@ -200,7 +200,7 @@ export class EscenaMotor {
   rearmar() { if (this.fase === 'listo') { this.fase = 'deshace'; this.tFase = 0; this.polvo.visible = true; } }
 
   private cuadro = (ahora: number) => {
-    const dt = this.antes ? Math.min(0.05, (ahora - this.antes) / 1000) : 0.016;
+    const dt = this.antes ? Math.min(0.2, (ahora - this.antes) / 1000) : 0.016;
     if (this.antes) this.vigilaCoste(ahora - this.antes);
     this.antes = ahora;
     this.uT.value += dt; this.tFase += dt;

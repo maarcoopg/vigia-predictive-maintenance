@@ -60,6 +60,36 @@ def interval_coverage(y_true, lo, hi) -> float:
     return float(np.mean((t >= low) & (t <= high)))
 
 
+def brier(label, prob) -> float:
+    """Media de (probabilidad - lo que pasó)². 0 es perfecto."""
+    y, p = _clean(label, prob)
+    return float(np.mean((p - y) ** 2))
+
+
+def log_losses(label, prob) -> np.ndarray:
+    """Pérdida logarítmica de cada fila: castiga mucho estar seguro y fallar."""
+    y, p = _clean(label, prob)
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+def log_loss(label, prob) -> float:
+    return float(log_losses(label, prob).mean())
+
+
+def calibration_table(label, prob, n_bins: int = 10) -> list[dict]:
+    """Compara lo que se dice con lo que pasa, por tramos de probabilidad.
+
+    En un modelo calibrado, de las veces que dice "70 %" falla el 70 %.
+    Los tramos sin filas no salen.
+    """
+    y, p = _clean(label, prob)
+    group = np.minimum((p * n_bins).astype(int), n_bins - 1)
+    return [{"lo": g / n_bins, "hi": (g + 1) / n_bins, "n": int((group == g).sum()),
+             "predicted": float(p[group == g].mean()), "observed": float(y[group == g].mean())}
+            for g in np.unique(group)]
+
+
 def error_by_rul_bin(y_true, y_pred, bins=(0, 30, 60, 90, 126)) -> pd.DataFrame:
     """Error según lo cerca que está el fallo. Tramos [a, b) de RUL real.
 
