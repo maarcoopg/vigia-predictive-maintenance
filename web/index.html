@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Vigía · Mantenimiento predictivo de motores de avión</title>
+    <meta name="description" content="Sala de control que reproduce, ciclo a ciclo, motores de avión simulados por la NASA: vida restante estimada, intervalo, anomalías y sensores desviados sobre un turbofán en 3D." />
+    <meta name="theme-color" content="#14181a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Vigía · Mantenimiento predictivo de motores de avión" />
+    <meta property="og:description" content="Vida restante estimada, anomalías y sensores desviados sobre un turbofán en 3D. Replay de datos simulados por la NASA." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/data/fleet.json" as="fetch" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Vigía necesita JavaScript para reproducir las series de los motores.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
