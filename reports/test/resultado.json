@@ -1,0 +1,412 @@
+{
+  "frozen": {
+    "created_utc": "2026-12-12T13:38:12.026627+00:00",
+    "commit": "e8a9793b153ff952affe225b9cf69eea508ed8da",
+    "protocol": {
+      "models": {
+        "survival": "Red",
+        "lgbm": "LightGBM",
+        "mezcla": "Mezcla"
+      },
+      "mixture_weights": {
+        "survival": 0.5,
+        "lgbm": 0.5
+      },
+      "targets": [
+        "uncapped",
+        "cap125"
+      ],
+      "metrics": [
+        "rmse",
+        "mae",
+        "bias",
+        "phm08_sum",
+        "worst_late"
+      ],
+      "worst_late_definition": "max(0, max(pred - real))",
+      "bootstrap": {
+        "n_boot": 10000,
+        "seed": 42,
+        "level": 0.95,
+        "comparisons": [
+          "survival-lgbm",
+          "mezcla-lgbm"
+        ],
+        "losses": [
+          "absolute",
+          "squared"
+        ],
+        "unit": "motor"
+      },
+      "risk": {
+        "horizon": 30,
+        "models": [
+          "risk_30",
+          "lgbm_risk_30"
+        ],
+        "metrics": [
+          "brier",
+          "log_loss",
+          "n_positive"
+        ]
+      },
+      "intervals": {
+        "models": [
+          "survival",
+          "lgbm"
+        ],
+        "target": "cap125",
+        "metrics": [
+          "coverage",
+          "mean_width"
+        ]
+      }
+    },
+    "versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "lightgbm": "4.7.0",
+      "torch": "2.15.0+cpu"
+    },
+    "files": {
+      "FD001": {
+        "csv": "predicciones_FD001.csv",
+        "sha256": "4fd492b3e6e2ec3ec374817da7878a465e8eac82e24b18fe9c2c72627e669bfa",
+        "test_file": "test_FD001.txt",
+        "test_sha256": "3cda7109ce17bafb5443f2ac926cfcf88154b941b8c4cf95eb55d1ddd6f52851",
+        "n_units": 100
+      },
+      "FD004": {
+        "csv": "predicciones_FD004.csv",
+        "sha256": "98a1a6b3891d2bfb7bd5a01e2dea657aad328c8633cff4c5bf9b580a90ab332f",
+        "test_file": "test_FD004.txt",
+        "test_sha256": "1dc675fff0624bac10786927c6715b37d1297657137400d2b1a3138d777a3ba5",
+        "n_units": 248
+      }
+    },
+    "cv": {
+      "survival": {
+        "FD001": {
+          "mae": 8.000955,
+          "rmse": 13.564065,
+          "nasa_mean": 4.840651,
+          "bias": 2.144627,
+          "mae_unit_mean": 8.370028
+        },
+        "FD004": {
+          "mae": 7.748138,
+          "rmse": 14.721707,
+          "nasa_mean": 12.207747,
+          "bias": 1.235475,
+          "mae_unit_mean": 8.419308
+        }
+      },
+      "lgbm": {
+        "FD001": {
+          "mae": 8.5668,
+          "rmse": 12.9444,
+          "nasa_mean": 3.3423,
+          "bias": 0.1651,
+          "mae_unit_mean": 8.8248
+        },
+        "FD004": {
+          "mae": 8.2064,
+          "rmse": 14.2798,
+          "nasa_mean": 10.8571,
+          "bias": 0.6312,
+          "mae_unit_mean": 8.9294
+        }
+      }
+    },
+    "elapsed_seconds": 1522.6685631,
+    "completed_utc": "2026-12-12T14:03:34.663221+00:00",
+    "incidents": [
+      "Hasta esta preparación, tests/test_load.py comprobaba el formato de los archivos de respuestas (RUL_FD00x: número de líneas y coherencia con el test). Esas pruebas nunca calcularon métricas de modelos ni intervinieron en entrenamiento o selección. Antes del examen se sustituyeron por archivos sintéticos."
+    ],
+    "source_sha256": {
+      "src/vigia/run_test.py": "364d616acf43c2de35bb7a46c8a6b9fb15d839fe144f6cb95f429d6689ba181a",
+      "tests/test_run_test.py": "8d79f3033669667b371db724706d4917514065539369a77f00fe045d7bcfefeb",
+      "tests/test_load.py": "7c68898bd376b44a19378c55b2d137e0b8831b8bc428ba23b1ed91acfcd9030f",
+      "README.md": "7f180a640a195addc88d29a1e49b6aaa026c3326ffcc329a0de3078c146d24df"
+    }
+  },
+  "evaluated_utc": "2026-12-12T14:08:30.100738+00:00",
+  "subsets": {
+    "FD001": {
+      "n_units": 100,
+      "targets": {
+        "uncapped": {
+          "metrics": {
+            "survival": {
+              "rmse": 16.016560640857147,
+              "mae": 11.808793716330552,
+              "bias": 4.550708544399674,
+              "phm08_sum": 613.105168406482,
+              "worst_late": 48.0
+            },
+            "lgbm": {
+              "rmse": 13.515945597911397,
+              "mae": 10.4396149447291,
+              "bias": 2.578501703812036,
+              "phm08_sum": 267.3014378397841,
+              "worst_late": 33.988611043557285
+            },
+            "mezcla": {
+              "rmse": 14.149718666375744,
+              "mae": 10.80566306621286,
+              "bias": 3.5646051241058543,
+              "phm08_sum": 348.6827644909172,
+              "worst_late": 40.99430552177864
+            }
+          },
+          "differences": {
+            "survival-lgbm": {
+              "absolute": {
+                "mean": 1.3691787716014538,
+                "lo": -0.19034367374577454,
+                "hi": 2.9624539812955053,
+                "n": 100
+              },
+              "squared": {
+                "mean": 73.84942935655384,
+                "lo": 10.714159416436054,
+                "hi": 141.53745814337307,
+                "n": 100
+              }
+            },
+            "mezcla-lgbm": {
+              "absolute": {
+                "mean": 0.36604812148376253,
+                "lo": -0.4618991851921814,
+                "hi": 1.2150447216179614,
+                "n": 100
+              },
+              "squared": {
+                "mean": 17.533752931881708,
+                "lo": -10.753623689992345,
+                "hi": 47.33890502600887,
+                "n": 100
+              }
+            }
+          }
+        },
+        "cap125": {
+          "metrics": {
+            "survival": {
+              "rmse": 15.471398506887025,
+              "mae": 10.738793716330552,
+              "bias": 5.620708544399675,
+              "phm08_sum": 596.6856187162119,
+              "worst_late": 48.0
+            },
+            "lgbm": {
+              "rmse": 12.381628355025992,
+              "mae": 9.369614944729099,
+              "bias": 3.648501703812036,
+              "phm08_sum": 240.7708097003037,
+              "worst_late": 33.988611043557285
+            },
+            "mezcla": {
+              "rmse": 13.302010543299447,
+              "mae": 9.735663066212858,
+              "bias": 4.634605124105854,
+              "phm08_sum": 328.01206094219407,
+              "worst_late": 40.99430552177864
+            }
+          },
+          "differences": {
+            "survival-lgbm": {
+              "absolute": {
+                "mean": 1.3691787716014538,
+                "lo": -0.19034367374577454,
+                "hi": 2.9624539812955053,
+                "n": 100
+              },
+              "squared": {
+                "mean": 86.05945103692243,
+                "lo": 24.946672785720608,
+                "hi": 152.56508847450073,
+                "n": 100
+              }
+            },
+            "mezcla-lgbm": {
+              "absolute": {
+                "mean": 0.36604812148376253,
+                "lo": -0.4618991851921814,
+                "hi": 1.2150447216179614,
+                "n": 100
+              },
+              "squared": {
+                "mean": 23.638763772065996,
+                "lo": -3.0688845435652623,
+                "hi": 52.39768518504636,
+                "n": 100
+              }
+            }
+          }
+        }
+      },
+      "risk": {
+        "n_positive": 25,
+        "models": {
+          "risk_30": {
+            "brier": 0.02377799326802773,
+            "log_loss": 0.07365664861081417
+          },
+          "lgbm_risk_30": {
+            "brier": 0.021923608281762916,
+            "log_loss": 0.06721567574693876
+          }
+        }
+      },
+      "intervals": {
+        "survival": {
+          "coverage": 0.87,
+          "mean_width": 32.4119851959493
+        },
+        "lgbm": {
+          "coverage": 0.87,
+          "mean_width": 29.372
+        }
+      }
+    },
+    "FD004": {
+      "n_units": 248,
+      "targets": {
+        "uncapped": {
+          "metrics": {
+            "survival": {
+              "rmse": 26.426765643462325,
+              "mae": 19.198321518038753,
+              "bias": -4.614166040503829,
+              "phm08_sum": 5301.5430529906625,
+              "worst_late": 67.83844666301098
+            },
+            "lgbm": {
+              "rmse": 25.84440743325731,
+              "mae": 17.865204093022832,
+              "bias": -6.963594701688071,
+              "phm08_sum": 4465.670324659771,
+              "worst_late": 51.802338915692715
+            },
+            "mezcla": {
+              "rmse": 25.81932921580586,
+              "mae": 18.26652200200167,
+              "bias": -5.788880371095951,
+              "phm08_sum": 4376.883694487792,
+              "worst_late": 52.40116945784635
+            }
+          },
+          "differences": {
+            "survival-lgbm": {
+              "absolute": {
+                "mean": 1.3331174250159283,
+                "lo": 0.4208113783684148,
+                "hi": 2.279322125077929,
+                "n": 248
+              },
+              "squared": {
+                "mean": 30.44054679827486,
+                "lo": -22.9662192083256,
+                "hi": 86.7591333724177,
+                "n": 248
+              }
+            },
+            "mezcla-lgbm": {
+              "absolute": {
+                "mean": 0.40131790897883796,
+                "lo": -0.07083934352157116,
+                "hi": 0.8864003902552514,
+                "n": 248
+              },
+              "squared": {
+                "mean": -1.295634422039753,
+                "lo": -26.61506945545774,
+                "hi": 25.012936169984748,
+                "n": 248
+              }
+            }
+          }
+        },
+        "cap125": {
+          "metrics": {
+            "survival": {
+              "rmse": 16.774188803628608,
+              "mae": 10.504773130941983,
+              "bias": 4.079382346592945,
+              "phm08_sum": 2739.096820167756,
+              "worst_late": 67.83844666301098
+            },
+            "lgbm": {
+              "rmse": 14.515889733133863,
+              "mae": 9.171655705926055,
+              "bias": 1.7299536854087032,
+              "phm08_sum": 1246.3673725197436,
+              "worst_late": 51.802338915692715
+            },
+            "mezcla": {
+              "rmse": 15.15012622260828,
+              "mae": 9.572973614904893,
+              "bias": 2.9046680160008234,
+              "phm08_sum": 1550.0172041342425,
+              "worst_late": 52.40116945784635
+            }
+          },
+          "differences": {
+            "survival-lgbm": {
+              "absolute": {
+                "mean": 1.3331174250159283,
+                "lo": 0.4208113783684148,
+                "hi": 2.279322125077929,
+                "n": 248
+              },
+              "squared": {
+                "mean": 70.6623552752783,
+                "lo": 26.771890347492523,
+                "hi": 120.09607013070864,
+                "n": 248
+              }
+            },
+            "mezcla-lgbm": {
+              "absolute": {
+                "mean": 0.40131790897883796,
+                "lo": -0.07083934352157116,
+                "hi": 0.8864003902552514,
+                "n": 248
+              },
+              "squared": {
+                "mean": 18.815269816461957,
+                "lo": -1.10201875203355,
+                "hi": 40.82825074809352,
+                "n": 248
+              }
+            }
+          }
+        }
+      },
+      "risk": {
+        "n_positive": 53,
+        "models": {
+          "risk_30": {
+            "brier": 0.030553474313415586,
+            "log_loss": 0.10104582735514774
+          },
+          "lgbm_risk_30": {
+            "brier": 0.03204273559193054,
+            "log_loss": 0.10463991511682959
+          }
+        }
+      },
+      "intervals": {
+        "survival": {
+          "coverage": 0.8467741935483871,
+          "mean_width": 30.223000498770663
+        },
+        "lgbm": {
+          "coverage": 0.7903225806451613,
+          "mean_width": 28.612903225806452
+        }
+      }
+    }
+  }
+}

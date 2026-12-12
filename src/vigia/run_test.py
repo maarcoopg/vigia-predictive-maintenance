@@ -16,6 +16,7 @@ from vigia.evaluation.metrics import brier, interval_coverage, log_loss, mae, na
 from vigia.evaluation_compare import bootstrap_mean
 
 SUBSETS = ("FD001", "FD004")
+FROZEN_COMMIT = "0f3e55b"  # commit publicado con las predicciones, antes de puntuar
 MODELS = {"survival": "Red", "lgbm": "LightGBM", "mezcla": "Mezcla"}
 PROTOCOL = {
     "models": MODELS, "mixture_weights": {"survival": 0.5, "lgbm": 0.5},
@@ -164,7 +165,20 @@ def build_report(result):
              "La mezcla tiene peso fijo 50/50 y no tiene intervalo propio.", "",
              "Son datos simulados por la NASA. En el test solo cuenta el último ciclo de cada motor. "
              "Las cifras no son comparables 1:1 con la CV, que evalúa todos los ciclos y recorta la RUL a 125. "
-             "Las referencias de CV son medias entre folds, tomadas de reports/survival.json y reports/lgbm.json.", ""]
+             "Las referencias de CV son medias entre folds, tomadas de reports/survival.json y reports/lgbm.json.", "",
+             "## En pocas palabras", "",
+             "Diferencias por motor frente a LightGBM, con la RUL sin recortar (tabla principal):", ""]
+    for subset, r in result["subsets"].items():
+        for pair, losses in r["targets"]["uncapped"]["differences"].items():
+            name = MODELS[pair.removesuffix("-lgbm")]
+            parts = []
+            for loss, d in losses.items():
+                what = "error medio" if loss == "absolute" else "errores grandes"
+                verdict = ("gana LightGBM" if d["lo"] > 0 else f"gana {name}" if d["hi"] < 0
+                           else "sin diferencia concluyente")
+                parts.append(f"{what}: {verdict}")
+            lines.append(f"- **{subset}, {name} frente a LightGBM** — " + "; ".join(parts) + ".")
+    lines += ["", "Ningún modelo se cambió después de ver estas cifras.", ""]
     for target, title in (("uncapped", "Tabla principal: RUL sin recortar"), ("cap125", "Tabla secundaria: RUL recortada a 125")):
         lines += [f"## {title}", "", "| Subconjunto | Motores | Modelo | RMSE | MAE | Sesgo | PHM08 suma | Peor aviso tardío | CV RMSE | CV MAE |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
@@ -198,7 +212,9 @@ def build_report(result):
     for s, r in result["subsets"].items():
         for m, d in r["intervals"].items():
             lines.append(f"| {s} | {MODELS[m]} | {es(100*d['coverage'], 2)} | {es(d['mean_width'], 2)} |")
-    lines += ["", "## Congelación", "", f"Commit: `{frozen['commit']}`. Los archivos del programa pueden contener cambios sin commit.",
+    lines += ["", "## Congelación", "",
+              f"Código de partida: commit `{frozen['commit']}`. El programa y las predicciones se "
+              f"guardaron y publicaron juntos en el commit `{FROZEN_COMMIT}` antes de puntuar.",
               f"Fecha UTC: {frozen['completed_utc']}. SHA256:", ""]
     for f in frozen["files"].values():
         lines += [f"- `{f['csv']}`: `{f['sha256']}`", f"- `{f['test_file']}`: `{f['test_sha256']}`"]

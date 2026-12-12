@@ -140,7 +140,7 @@ export default function VistaComo() {
         <h2 id="c-limites"><span>4</span>Límites</h2>
         <ul className="limites">
           <li>Los datos son <b>simulados</b>. Ninguna lectura procede de un motor en servicio.</li>
-          <li>Todo se ha validado con motores que el modelo no vio, pero el conjunto de prueba oficial de la NASA aún no se ha usado: queda reservado para una única evaluación final.</li>
+          <li>Todo se ha validado con motores que el modelo no vio, y el conjunto de prueba oficial de la NASA se usó una sola vez, al final, con las predicciones congeladas antes de ver las respuestas. En ese examen LightGBM quedó algo por delante de la red.</li>
           <li>No es un criterio de mantenimiento real. En una flota de verdad la mayoría de los motores se revisan antes de averiarse y habría que volver a calibrar el modelo.</li>
           <li>El ahorro se calcula con costes supuestos, no con datos de ninguna aerolínea ni empresa: depende sobre todo de cuánto más cuesta un fallo que una retirada planificada.</li>
         </ul>

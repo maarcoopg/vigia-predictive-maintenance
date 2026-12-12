@@ -12,15 +12,15 @@ vigia estima cuántos ciclos le quedan a un motor turbofán antes de fallar (RUL
 - **Anomalías:** un detector aparte avisa cuando los sensores se alejan del estado sano de forma sostenida.
 - **Evaluación sin trampas:** validación por motores completos, comparación con modelos más simples y resultados publicados aunque la red no gane en todo.
 
-Detalle en [`docs/`](docs/): [datos](docs/datos.md), [modelos de referencia](docs/baselines.md), [LightGBM](docs/lightgbm.md), [anomalías](docs/anomalias.md), [red de supervivencia](docs/supervivencia.md) y [ahorro](docs/ahorro.md).
+Detalle en [`docs/`](docs/): [datos](docs/datos.md), [modelos de referencia](docs/baselines.md), [LightGBM](docs/lightgbm.md), [anomalías](docs/anomalias.md), [red de supervivencia](docs/supervivencia.md), [ahorro](docs/ahorro.md) y [examen final](docs/examen.md).
 
 - **Ahorro:** simulación de cinco estrategias de mantenimiento con costes ilustrativos. Con un fallo dos veces más caro que una retirada planificada y 30 vuelos para organizarla, el predictivo gasta un 44 % menos que volar hasta el fallo y un 25-34 % menos que retirar por calendario ([detalle](docs/ahorro.md)).
 
-Siguiente paso: una única evaluación final en el test oficial.
+- **Examen final (test oficial, una sola vez):** las predicciones se congelaron y publicaron antes de leer las respuestas. LightGBM queda por delante: RMSE de 12,4 ciclos en FD001 y 14,5 en FD004 (RUL recortada a 125), frente a 15,5 y 16,8 de la red. La red no confirma en el test la ventaja de error medio que tenía en validación cruzada. Se publica tal cual ([detalle](docs/examen.md)).
 
 ## Resultados hasta ahora
 
-Error medio (MAE) al predecir los ciclos que le quedan a cada motor, con la RUL recortada a 125. Validación cruzada de 5 folds **por motor**, media ± desviación entre folds. El test oficial aún no se ha usado para entrenar, elegir ni evaluar modelos.
+Error medio (MAE) al predecir los ciclos que le quedan a cada motor, con la RUL recortada a 125. Validación cruzada de 5 folds **por motor**, media ± desviación entre folds. Estas cifras son de validación; el test oficial se usó una sola vez, al final ([examen](docs/examen.md)).
 
 | Modelo | FD001 | FD004 |
 |---|---|---|
