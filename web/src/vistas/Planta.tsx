@@ -3,14 +3,13 @@ import {motion, useReducedMotion} from 'motion/react';
 import {ArrowRight} from 'lucide-react';
 import {Cifra, Semaforo} from '../comp/ui';
 import {Ayuda} from '../comp/Ayuda';
-import {Guia} from '../comp/Guia';
 import {Enlace} from '../lib/ruta';
 import {indice, usePlanta, type Viva} from '../lib/datos';
 import {ciclos, ent, TECHO, vida} from '../lib/formato';
 import MotorSVG from '../motor/MotorSVG';
 import {ZONAS, type Zona} from '../motor/perfil';
 
-export function TextoPlanta({maquina, ciclo, guia, onGuia}: {maquina: Viva; ciclo: number; guia: boolean; onGuia: () => void}) {
+export function TextoPlanta({maquina, ciclo}: {maquina: Viva; ciclo: number}) {
   const {maquinas} = usePlanta(), u = maquina.datos, i = ciclo - 1, fin = ciclo >= maquina.life;
   return (
     <div className="portada">
@@ -25,7 +24,6 @@ export function TextoPlanta({maquina, ciclo, guia, onGuia}: {maquina: Viva; cicl
         </>}
         <Enlace href={`/maquina/${maquina.id}`} className="boton">Abrir ficha de {maquina.name}<ArrowRight size={17} /></Enlace>
       </div>
-      <Guia visible={guia} onCierra={onGuia} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ type Props = {
   explotado: boolean; onExplota: (v: boolean) => void; regimen: number; modo: 'planta' | 'maquina' | 'oculto';
   panel: ReactNode; children: ReactNode;
   /** La guía de inicio ocupa la columna derecha en escritorio: el motor se aparta. */
-  guia?: boolean;
+  guia?: boolean; extra?: ReactNode;
 };
 const hayWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -125,6 +125,7 @@ export default function Escenario(p: Props) {
           })}
         </div>
       </div>
+      {p.extra}
       {p.panel}
     </section>
   );

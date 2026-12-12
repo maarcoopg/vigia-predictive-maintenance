@@ -12,7 +12,7 @@ const CONJUNTOS = [
   {id: 'fd001', nombre: 'FD001', detalle: '100 motores, una sola condición de vuelo y un modo de fallo'},
   {id: 'fd004', nombre: 'FD004', detalle: '249 motores, seis condiciones de vuelo y dos modos de fallo'},
 ] as const;
-const TOPE = 30;
+const TOPE = 33;
 const num = (v: number) => v.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
 function Barras() {
@@ -37,11 +37,11 @@ function Barras() {
           </div>
         ))}
       </div>
-      <table className="sr">
+      <div className="sr"><table>
         <caption>Error medio en ciclos por modelo y conjunto de datos</caption>
         <thead><tr><th scope="col">Modelo</th>{CONJUNTOS.map((c) => <th key={c.id} scope="col">{c.nombre}</th>)}</tr></thead>
         <tbody>{MODELOS.map((m) => <tr key={m.nombre}><th scope="row">{m.nombre}</th><td>{num(m.fd001)}</td><td>{num(m.fd004)}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }
@@ -100,7 +100,7 @@ export default function VistaComo() {
             <p className="para">Señala dónde mirar en el motor.</p>
             <p>
               Cada sensor pertenece a una zona del motor (fan, compresores, cámara de combustión, turbinas). La zona toma el color de su
-              sensor más desviado: gris si está dentro de lo normal, ámbar desde 3 σ y rojo desde 4,5 σ. Indica qué zona ha cambiado,
+              sensor más desviado: gris si está dentro de lo normal, ámbar desde 3 σ y rojo desde 4,5 σ. Indica qué zona ha cambiado,
               no qué pieza está rota.
             </p>
           </li>

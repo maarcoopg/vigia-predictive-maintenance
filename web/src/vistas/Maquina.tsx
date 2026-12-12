@@ -32,7 +32,7 @@ export function TextoMaquina({maquina: m, ciclo, orden, real}: {maquina: Viva; c
       <div className="gran">
         {fin ? <p className="cierre">El motor simulado ha llegado al fallo en el ciclo {m.life}. La serie termina aquí.</p> : <>
           <p className="numero"><Cifra valor={u.p50[i]} formato={vida} /></p>
-          <p>ciclos de vida restante<Ayuda t="vida" /><span>entre {ent(u.p10[i])} y {ent(u.p90[i])}<Ayuda t="intervalo" />, puesto {puesto} de {n} en urgencia</span></p>
+          <p>ciclos de vida restante<Ayuda t="vida" /><span>entre {ent(u.p10[i])} y {ent(u.p90[i])}<Ayuda t="intervalo" /> · puesto {puesto} de {n} en urgencia</span></p>
           <p className="llano">{fraseVida(u.p50[i], u.p10[i], u.p90[i])}</p>
         </>}
         {real && !fin && <p className="verdad">Le quedan en realidad <b>{ciclos(u.rul[i])}</b></p>}

@@ -4,7 +4,7 @@ import {nivel} from './color';
 /** Traducciones a lenguaje llano de los números grandes de la pantalla. */
 export function fraseVida(p50: number, p10: number, p90: number) {
   if (p50 >= 120) return 'Le queda mucha vida: más de 120 vuelos. Con tanto margen el modelo no afina más.';
-  return `El modelo calcula que aguantará unos ${ent(p50)} vuelos más. En 8 de cada 10 casos como este, la cifra real queda entre ${ent(p10)} y ${ent(p90)}.`;
+  return `Unos ${ent(p50)} vuelos más antes de fallar. En 8 de cada 10 casos como este, la vida real cae entre ${ent(p10)} y ${ent(p90)}.`;
 }
 
 export function fraseRiesgo(p: number) {

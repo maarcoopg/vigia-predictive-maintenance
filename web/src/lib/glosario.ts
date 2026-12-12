@@ -16,7 +16,7 @@ export const GLOSARIO = {
   },
   sigma: {
     titulo: 'σ, desviación',
-    texto: 'Mide cuánto se aparta un sensor de su valor habitual en un motor sano, en múltiplos de su variación normal. Hasta unos 2 σ es ruido corriente; desde 3 σ la zona se marca en ámbar y desde 4,5 σ, en rojo.',
+    texto: 'Mide cuánto se aparta un sensor de su valor habitual en un motor sano, en múltiplos de su variación normal. Por debajo de 3 σ se considera normal; desde 3 σ la zona se marca en ámbar y desde 4,5 σ, en rojo.',
   },
   anomalia: {
     titulo: 'Anomalía',

@@ -11,7 +11,7 @@ import {TextoPlanta, VistaPlanta} from './vistas/Planta';
 import {TextoMaquina, VistaMaquina, ejeX} from './vistas/Maquina';
 import VistaAlarmas from './vistas/Alarmas';
 import VistaComo from './vistas/Como';
-import {useGuia} from './comp/Guia';
+import {Guia, useGuia} from './comp/Guia';
 
 export default function App() {
   const [planta, pon] = useState<Planta | null>(null), [fallo, ponFallo] = useState(false);
@@ -62,9 +62,9 @@ function Sala({planta}: {planta: Planta}) {
       <a className="saltar" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus(); }}>Ir al contenido</a>
       <Cabecera ruta={ruta} pendientes={pendientes} />
       <main id="contenido" tabIndex={-1} className={modo}>
-        <Escenario clave={maquina.id} zonas={zonas} sel={zona} onSel={elige} explotado={explotado} onExplota={explota} regimen={fin ? 0.06 : 1} modo={modo} guia={guia && modo === 'planta'}
+        <Escenario clave={maquina.id} zonas={zonas} sel={zona} onSel={elige} explotado={explotado} onExplota={explota} regimen={fin ? 0.06 : 1} modo={modo} guia={guia && modo === 'planta'} extra={modo === 'planta' && <Guia visible={guia} onCierra={cierraGuia} />}
           panel={<AnimatePresence>{zona && modo !== 'oculto' && <PanelZona key={zona} zona={zona} maquina={maquina} ciclo={ciclo} xMax={ejeX(ciclo, maquina.life, real)} onCierra={cierra} />}</AnimatePresence>}>
-          {modo === 'planta' && <TextoPlanta maquina={maquina} ciclo={ciclo} guia={guia} onGuia={cierraGuia} />}
+          {modo === 'planta' && <TextoPlanta maquina={maquina} ciclo={ciclo} />}
           {modo === 'maquina' && <TextoMaquina maquina={maquina} ciclo={ciclo} orden={orden} real={real} />}
         </Escenario>
         {modo === 'planta' && <VistaPlanta orden={orden} t={t} />}
