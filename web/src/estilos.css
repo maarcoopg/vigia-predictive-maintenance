@@ -408,3 +408,9 @@ h2 .ayuda, h3 .ayuda { vertical-align: 3px; font-size: 11px; }
 @media (max-width: 480px) { .marca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .cabecera nav a { padding: 0 8px; font-size: 14px; white-space: nowrap; } .cabecera nav a .cuenta { margin-left: -2px; } }
 @media (max-width: 420px) { .lectura { font-size: 0; } .lectura b { font-size: 14px; } .aviso { font-size: 12.500px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Momento en que la máquina se incorporó al replay */
+.grafica .entrada line { stroke: #6f7a78; stroke-width: 1; stroke-dasharray: 3 4; }
+.grafica .entrada text { fill: #55605e; font-size: 12px; }
+@media (max-width: 420px) { .lectura b { white-space: nowrap; } }
+@media (max-width: 720px) { .barra.con-motor .aviso { visibility: hidden; } }

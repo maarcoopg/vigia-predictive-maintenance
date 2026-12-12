@@ -30,6 +30,10 @@ export const GLOSARIO = {
     titulo: 'Replay',
     texto: 'Las series ya existen: la web las reproduce en acelerado, un vuelo por segundo o más rápido, como si llegaran en directo. En cada momento el modelo solo conoce lo ocurrido hasta ese vuelo.',
   },
+  reloj: {
+    titulo: 'Reloj de la flota',
+    texto: 'Las 12 máquinas avanzan a la vez, un vuelo por cada paso del reloj. Pero cada una se incorporó en un momento distinto de su vida, unas casi nuevas y otras cerca del fallo, como en una planta real. Por eso el vuelo de cada motor no coincide con el reloj: en la ficha se ven los dos.',
+  },
   estado: {
     titulo: 'Estado de cada motor',
     texto: 'Prioridad alta: la estimación baja de 30 vuelos. Vigilancia: baja de 60 o el detector ha visto una anomalía sostenida. Normal: ninguna de las dos.',

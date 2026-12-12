@@ -74,7 +74,7 @@ function Sala({planta}: {planta: Planta}) {
         {perdida && <div className="mensaje"><h1 tabIndex={-1}>Esta página no existe</h1><p>La dirección no corresponde a ninguna máquina ni sección.</p><Enlace href="/" className="boton">Ver la planta</Enlace></div>}
       </main>
       <Pie />
-      <Barra />
+      <Barra motor={modo === 'maquina' ? {nombre: maquina.name, ciclo} : undefined} />
     </LayoutGroup>
   );
 }

@@ -76,11 +76,11 @@ export function Cabecera({ruta, pendientes}: {ruta: string; pendientes: number})
   );
 }
 
-export function Barra() {
+export function Barra({motor}: {motor?: {nombre: string; ciclo: number}}) {
   const {t, max, marcha, vel} = useReloj(), {eventos} = usePlanta();
   const marcas = eventos.filter((e) => e.t <= t && (e.prio === 'alta' || e.prio === 'media'));
   return (
-    <section className="barra" aria-label="Control del replay">
+    <section className={`barra${motor ? " con-motor" : ""}`} aria-label="Control del replay">
       <p className="aviso">Replay de datos simulados por la NASA</p>
       <div className="mandos">
         <button type="button" className="principal" onClick={reloj.alternar} aria-label={marcha ? 'Pausar el replay' : 'Reproducir el replay'}>
@@ -95,7 +95,9 @@ export function Barra() {
         <input type="range" min={0} max={max} step={1} value={t} onChange={(e) => reloj.irA(+e.target.value)} aria-label="Posición del replay, en ciclos"
           aria-valuetext={`${t} de ${max} ciclos`} style={{'--p': `${max ? (t / max) * 100 : 0}%`} as React.CSSProperties} />
       </div>
-      <p className="lectura"><b>+{t}</b> de {max} ciclos<Ayuda t="ciclo" /></p>
+      {motor
+        ? <p className="lectura"><b>{motor.nombre} · vuelo {motor.ciclo}</b> reloj de la flota +{t}<Ayuda t="reloj" /></p>
+        : <p className="lectura"><b>+{t}</b> de {max} vuelos del reloj de la flota<Ayuda t="reloj" /></p>}
       <div className="velocidad" role="radiogroup" aria-label="Velocidad del replay">
         {VELOCIDADES.map((v) => (
           <button key={v} type="button" role="radio" aria-checked={vel === v} onClick={() => reloj.velocidad(v)} title={`${v} ${v === 1 ? 'ciclo' : 'ciclos'} por segundo`}>

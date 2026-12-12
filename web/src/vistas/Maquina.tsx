@@ -67,7 +67,7 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
         <div className="rejilla-dos">
           <div>
             <ul className="leyenda"><li><i className="estima" />Estimación central</li><li><i className="banda" />Intervalo del 10 al 90 %<Ayuda t="intervalo" claro /></li>{real && <li><i className="real" />Vida real</li>}</ul>
-            <Grafica titulo="Vida restante estimada en ciclos" lineas={lineas} banda={banda} ciclo={ciclo} xMax={xMax} dom={[0, 140]} marcasY={[0, 30, 60, 90, 125]} alto={300} formato={ent} />
+            <Grafica titulo="Vida restante estimada en ciclos" entrada={{x: m.startCycle, texto: `Entra en el replay, vuelo ${m.startCycle}`}} lineas={lineas} banda={banda} ciclo={ciclo} xMax={xMax} dom={[0, 140]} marcasY={[0, 30, 60, 90, 125]} alto={300} formato={ent} />
             <p className="eje-x">Ciclos de vuelo de la máquina</p>
           </div>
           <div className="lado">
