@@ -302,7 +302,7 @@ def build_report(results: dict) -> str:
     w("")
     w("Documento generado por `python -m vigia.run_lgbm`. No editar a mano.")
     w("")
-    w("> **El test oficial sigue sin usarse.** Todos los números salen de validación cruzada "
+    w("> **Cifras de validación cruzada.** El test oficial se usó una sola vez, al final ([`examen.md`](examen.md)). Todos los números de aquí salen de validación cruzada "
       "con los motores de entrenamiento, con los mismos folds que "
       "[`baselines.md`](baselines.md). Los datos son simulaciones de la NASA.")
     w("")
