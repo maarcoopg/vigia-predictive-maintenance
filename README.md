@@ -99,6 +99,7 @@ python -m vigia.run_baselines   # regenera docs/baselines.md y sus gráficas
 python -m vigia.run_lgbm        # regenera docs/lightgbm.md y sus gráficas (varios minutos)
 python -m vigia.run_anomaly     # regenera docs/anomalias.md y sus gráficas
 python -m vigia.run_costs       # regenera docs/ahorro.md (después de run_survival y run_anomaly)
+python -m vigia.run_test predecir  # congela el test; después, una sola vez: python -m vigia.run_test puntuar (--solo-informe regenera el informe)
 pytest                          # tests
 ```
 
