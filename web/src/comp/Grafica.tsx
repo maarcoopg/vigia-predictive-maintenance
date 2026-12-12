@@ -7,7 +7,7 @@ type Props = {
   titulo: string; lineas: Linea[]; banda?: {nombre: string; lo: number[]; hi: number[]};
   /** Último ciclo visible (desde 1). El futuro no se pinta: todavía no ha ocurrido. */
   ciclo: number; xMax: number; dom: [number, number]; marcasY: number[]; alto: number;
-  umbral?: {y: number; texto: string}; alerta?: {x: number; texto: string}; sobreUmbral?: boolean;
+  umbral?: {y: number; texto: string}; entrada?: {x: number; texto: string}; alerta?: {x: number; texto: string}; sobreUmbral?: boolean;
   /** Escala logarítmica en el eje vertical; el dominio tiene que ser positivo. */
   log?: boolean;
   formato: (v: number | null | undefined) => string; mini?: boolean;
@@ -95,6 +95,12 @@ export const Grafica = memo(function Grafica(p: Props) {
             <g className="umbral">
               <line x1={M.l} x2={w - M.r} y1={Y(p.umbral.y)} y2={Y(p.umbral.y)} />
               <text x={M.l + 6} y={Y(p.umbral.y) - 6}>{p.umbral.texto}</text>
+            </g>
+          )}
+          {p.entrada && p.entrada.x > 1 && p.entrada.x <= ciclo && (
+            <g className="entrada">
+              <line x1={X(p.entrada.x)} x2={X(p.entrada.x)} y1={M.t} y2={p.alto - M.b} />
+              <text x={X(p.entrada.x) + 6} y={p.alto - M.b - 8}>{p.entrada.texto}</text>
             </g>
           )}
           {p.alerta && p.alerta.x <= ciclo && (

@@ -2,6 +2,7 @@ import {useMemo, useState} from 'react';
 import {motion, useReducedMotion} from 'motion/react';
 import {ArrowRight} from 'lucide-react';
 import {Cifra, Semaforo} from '../comp/ui';
+import {Ayuda} from '../comp/Ayuda';
 import {Enlace} from '../lib/ruta';
 import {indice, usePlanta, type Viva} from '../lib/datos';
 import {ciclos, ent, TECHO, vida} from '../lib/formato';
@@ -12,11 +13,15 @@ export function TextoPlanta({maquina, ciclo}: {maquina: Viva; ciclo: number}) {
   const {maquinas} = usePlanta(), u = maquina.datos, i = ciclo - 1, fin = ciclo >= maquina.life;
   return (
     <div className="portada">
-      <h1 tabIndex={-1}>{maquinas.length} motores de avión, vigilados ciclo a ciclo</h1>
-      <p>Vigía estima cuánta vida le queda a cada motor y señala qué sensores se apartan de lo normal, con margen para programar la parada.</p>
+      <p className="antetitulo">Simulación de la NASA · replay acelerado<Ayuda t="replay" /></p>
+      <h1 tabIndex={-1}>¿Cuándo fallará cada motor, y con cuánta seguridad?</h1>
+      <p>{maquinas.length} motores de avión, desde su primer vuelo hasta la avería. En cada ciclo (un vuelo) el modelo estima cuánto le queda a cada uno y con qué margen.</p>
       <div className="en-pantalla">
         <p className="cual">En pantalla, <b>{maquina.name}</b>: {fin ? 'última serie de la flota en terminar' : 'la más urgente de la flota'}</p>
-        {!fin && <p className="resta"><strong><Cifra valor={u.p50[i]} formato={vida} /></strong> ciclos de vida restante <span>entre {ent(u.p10[i])} y {ent(u.p90[i])}</span></p>}
+        {!fin && <>
+          <p className="resta"><strong><Cifra valor={u.p50[i]} formato={vida} /></strong> ciclos de vida restante<Ayuda t="vida" /></p>
+          <p className="llano">{u.p50[i] >= 120 ? 'Mucha vida por delante: el modelo no afina por encima de 120.' : `En 8 de cada 10 casos como este, la vida real queda entre ${ent(u.p10[i])} y ${ent(u.p90[i])} vuelos.`}</p>
+        </>}
         <Enlace href={`/maquina/${maquina.id}`} className="boton">Abrir ficha de {maquina.name}<ArrowRight size={17} /></Enlace>
       </div>
     </div>
@@ -39,8 +44,8 @@ export function VistaPlanta({orden, t}: {orden: Viva[]; t: number}) {
     <section className="hoja flota" aria-labelledby="t-flota">
       <div className="encabezado">
         <div>
-          <h2 id="t-flota">Estado de la flota</h2>
-          <p className="resumen">{cuenta('alta')} en prioridad alta, {cuenta('vigilancia')} en vigilancia, {cuenta('normal')} en estado normal y {cuenta('fin')} con la serie terminada.</p>
+          <h2 id="t-flota">Estado de la flota<Ayuda t="estado" claro /></h2>
+          <p className="resumen">{cuenta('alta')} en prioridad alta, {cuenta('vigilancia')} en vigilancia, {cuenta('normal')} en estado normal y {cuenta('fin')} con la serie terminada. Pulsa una fila para abrir su ficha.</p>
         </div>
         <div className="ordenar" role="radiogroup" aria-label="Ordenar por">
           <span aria-hidden="true">Ordenar por</span>
@@ -56,9 +61,10 @@ export function VistaPlanta({orden, t}: {orden: Viva[]; t: number}) {
         {lista.map((m) => <motion.li key={m.id} layout={quieto ? false : 'position'} transition={{duration: 0.5, ease: [0.22, 1, 0.36, 1]}}><Fila m={m} t={t} /></motion.li>)}
       </ul>
       <p className="nota">
-        La barra marca el intervalo del modelo (entre el 10 % y el 90 %) y la raya gruesa, su estimación central. El modelo no distingue por
-        encima de {TECHO} ciclos. Prioridad alta: 30 ciclos o menos. Vigilancia: 60 o menos, o anomalía sostenida. Las máquinas salen de
-        los conjuntos {[...new Set(flota.machines.map((m) => m.subset))].join(' y ')}, elegidas por regla para incluir también las que el modelo predice peor.
+        Cómo leer cada fila: la barra es el margen de duda del modelo (en 8 de cada 10 casos la vida real cae dentro) y la raya gruesa, su
+        estimación. El dibujo del motor se tiñe por zonas cuando sus sensores se apartan de lo normal. Por encima de {TECHO} ciclos el modelo
+        no distingue un motor de otro. Las máquinas salen de los conjuntos {[...new Set(flota.machines.map((m) => m.subset))].join(' y ')} y
+        se eligieron por regla, incluidas las que el modelo predice peor.
       </p>
     </section>
   );

@@ -2,6 +2,8 @@ import {useMemo} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowLeft, ChevronLeft, ChevronRight} from 'lucide-react';
 import {Cifra, Interruptor, Semaforo} from '../comp/ui';
+import {Ayuda} from '../comp/Ayuda';
+import {fraseRiesgo, fraseVida} from '../lib/frases';
 import {Grafica, type Linea} from '../comp/Grafica';
 import {escala, SensorMini} from '../comp/PanelZona';
 import {Enlace} from '../lib/ruta';
@@ -25,12 +27,13 @@ export function TextoMaquina({maquina: m, ciclo, orden, real}: {maquina: Viva; c
           <Enlace href={`/maquina/${sig.id}`} aria-label={`Máquina siguiente, ${sig.name}`}><ChevronRight size={18} /></Enlace></span>
       </div>
       <h1 tabIndex={-1}><motion.span layoutId={`nombre-${m.id}`}>{m.name}</motion.span></h1>
-      <p className="serie">Motor {m.unit} de {m.subset}, ciclo {ciclo}</p>
+      <p className="serie">Motor {m.unit} del conjunto {m.subset} · ciclo {ciclo}<Ayuda t="ciclo" /></p>
       <Semaforo estado={e} />
       <div className="gran">
         {fin ? <p className="cierre">El motor simulado ha llegado al fallo en el ciclo {m.life}. La serie termina aquí.</p> : <>
           <p className="numero"><Cifra valor={u.p50[i]} formato={vida} /></p>
-          <p>ciclos de vida restante<span>entre {ent(u.p10[i])} y {ent(u.p90[i])}, puesto {puesto} en urgencia</span></p>
+          <p>ciclos de vida restante<Ayuda t="vida" /><span>entre {ent(u.p10[i])} y {ent(u.p90[i])}<Ayuda t="intervalo" /> · puesto {puesto} de {n} en urgencia</span></p>
+          <p className="llano">{fraseVida(u.p50[i], u.p10[i], u.p90[i])}</p>
         </>}
         {real && !fin && <p className="verdad">Le quedan en realidad <b>{ciclos(u.rul[i])}</b></p>}
       </div>
@@ -58,13 +61,13 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
     <div className="hoja">
       <section className="tramo-grafico" aria-labelledby="t-vida">
         <div className="encabezado">
-          <h2 id="t-vida">Vida restante estimada</h2>
+          <div><h2 id="t-vida">Vida restante estimada<Ayuda t="vida" claro /></h2><p className="resumen">Cuántos vuelos le quedan, según el modelo, en cada momento de la vida del motor. La franja es el margen de duda.</p></div>
           <Interruptor activo={real} onCambia={onReal}>Mostrar la vida real</Interruptor>
         </div>
         <div className="rejilla-dos">
           <div>
-            <ul className="leyenda"><li><i className="estima" />Estimación central</li><li><i className="banda" />Intervalo, 10 % a 90 %</li>{real && <li><i className="real" />Vida real</li>}</ul>
-            <Grafica titulo="Vida restante estimada en ciclos" lineas={lineas} banda={banda} ciclo={ciclo} xMax={xMax} dom={[0, 140]} marcasY={[0, 30, 60, 90, 125]} alto={300} formato={ent} />
+            <ul className="leyenda"><li><i className="estima" />Estimación central</li><li><i className="banda" />Intervalo del 10 al 90 %<Ayuda t="intervalo" claro /></li>{real && <li><i className="real" />Vida real</li>}</ul>
+            <Grafica titulo="Vida restante estimada en ciclos" entrada={{x: m.startCycle, texto: `Entra en el replay, vuelo ${m.startCycle}`}} lineas={lineas} banda={banda} ciclo={ciclo} xMax={xMax} dom={[0, 140]} marcasY={[0, 30, 60, 90, 125]} alto={300} formato={ent} />
             <p className="eje-x">Ciclos de vuelo de la máquina</p>
           </div>
           <div className="lado">
@@ -85,8 +88,8 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
               ) : (
                 <motion.div key="s" className="contraste" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: 0.2}}>
                   <h3>Cómo leerla</h3>
-                  <p>En cada ciclo el modelo solo conoce lo ocurrido hasta entonces, y nunca vio este motor al entrenarse. Responde como máximo {TECHO} ciclos: por encima no distingue una máquina sana de otra.</p>
-                  <p>Activa la vida real para comprobar si acierta.</p>
+                  <p>La línea azul baja a medida que el motor se desgasta. En cada vuelo el modelo solo sabe lo ocurrido hasta entonces, y nunca vio este motor al entrenarse.</p>
+                  <p>Con mucha vida por delante el modelo se queda en {TECHO}: un motor sano no da pistas para afinar más. Activa «Mostrar la vida real» para comprobar si acierta.</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -95,14 +98,14 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
         <details className="tabla">
           <summary>Ver los últimos ciclos en una tabla</summary>
           <table>
-            <thead><tr><th scope="col">Ciclo</th><th scope="col">P10</th><th scope="col">Estimación</th><th scope="col">P90</th><th scope="col">Anomalía</th>{real && <th scope="col">Vida real</th>}</tr></thead>
+            <thead><tr><th scope="col">Ciclo</th><th scope="col">Bajo (10 %)</th><th scope="col">Estimación</th><th scope="col">Alto (90 %)</th><th scope="col">Anomalía</th>{real && <th scope="col">Vida real</th>}</tr></thead>
             <tbody>{ultimos.map((k) => <tr key={k}><th scope="row">{k + 1}</th><td>{ent(u.p10[k])}</td><td>{ent(u.p50[k])}</td><td>{ent(u.p90[k])}</td><td>{dec(u.score[k])}</td>{real && <td>{ent(u.rul[k])}</td>}</tr>)}</tbody>
           </table>
         </details>
       </section>
 
       <section className="tramo-grafico" aria-labelledby="t-anomalia">
-        <div className="encabezado"><h2 id="t-anomalia">Puntuación de anomalía</h2></div>
+        <div className="encabezado"><div><h2 id="t-anomalia">Puntuación de anomalía<Ayuda t="anomalia" claro /></h2><p className="resumen">Cuánto se parece el motor a uno recién estrenado. Si la línea cruza la raya del umbral y se queda encima, salta el aviso.</p></div></div>
         <div className="rejilla-dos">
           <div>
             <Grafica titulo="Puntuación de anomalía" lineas={score} ciclo={ciclo} xMax={xMax} dom={[1, techoS]} log marcasY={marcas} alto={220} formato={dec} sobreUmbral
@@ -112,7 +115,8 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
           <div className="lado">
             <div className="contraste">
               <h3>{alertado ? `Alerta activa desde el ciclo ${m.alertCycle}` : 'Sin alerta'}</h3>
-              <p>Mide cuánto se aleja el conjunto de sensores del estado sano. Avisa cuando supera el umbral durante 5 ciclos seguidos; un pico suelto no basta.</p>
+              <p>{alertado ? 'Los sensores llevan al menos 5 vuelos seguidos lejos de los de un motor nuevo: algo ha cambiado y conviene revisarlo.' : 'Los sensores siguen pareciéndose a los de un motor nuevo, o solo se han alejado en picos sueltos.'}</p>
+              <p>Avisa cuando la puntuación supera el umbral durante 5 vuelos seguidos. No dice cuánto queda: para eso está la estimación de vida.</p>
               {real && m.alertCycle && alertado && <p>Saltó con <b>{ciclos(u.rul[m.alertCycle - 1])}</b> de vida real por delante.</p>}
             </div>
           </div>
@@ -120,7 +124,7 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
       </section>
 
       <section className="tramo-grafico" aria-labelledby="t-sensores">
-        <div className="encabezado"><div><h2 id="t-sensores">Sensores por zona</h2><p className="resumen">Valores normalizados por régimen de vuelo, en la misma escala. La línea horizontal es la media.</p></div></div>
+        <div className="encabezado"><div><h2 id="t-sensores">Sensores por zona</h2><p className="resumen">Cada gráfica es un sensor, en la misma escala: 0 es su valor habitual y cuanto más se aleja la línea, más raro es lo que mide. La cifra de cada zona es su sensor más desviado<Ayuda t="sigma" claro />.</p></div></div>
         <div className="zonas">
           {porZona.map(({z, claves}) => {
             const d = u.zones[z][i], n = nivel(d);
@@ -140,12 +144,13 @@ export function VistaMaquina({maquina: m, ciclo, real, onReal, onZona}: Props) {
 function Riesgo({p, p15, p50}: {p: number; p15?: number; p50?: number}) {
   return (
     <div className="riesgo">
-      <h3>Probabilidad de fallo en 30 ciclos</h3>
+      <h3>Probabilidad de fallo en 30 ciclos<Ayuda t="riesgo" claro /></h3>
       <p className="valor"><Cifra valor={p * 100} formato={(v) => pct(v / 100)} /></p>
       <div className="escala" role="img" aria-label={`Probabilidad de fallo en los próximos 30 ciclos: ${pct(p)}`}>
         <i className="aguja" style={{transform: `translateX(${p * 100}%)`}}><b /></i>
         {[0, 25, 50, 75, 100].map((v) => <span key={v} style={{left: `${v}%`}}>{v}</span>)}
       </div>
+      <p className="llano">{fraseRiesgo(p)}</p>
       {p15 != null && p50 != null && <p className="otros">En 15 ciclos, {pct(p15)}. En 50 ciclos, {pct(p50)}.</p>}
     </div>
   );
