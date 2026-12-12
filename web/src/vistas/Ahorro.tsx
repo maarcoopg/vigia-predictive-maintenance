@@ -261,7 +261,7 @@ function Curva({serie, i}: {serie: Punto[]; i: number}) {
                 <text x={M.l - 8} y={Y(v) + 4} textAnchor="end">{v} %</text>
               </g>
             ))}
-            {MARCAS_X.map((r) => <text key={r} className="eje" x={X(r)} y={alto - 8} textAnchor="middle">{cociente(r)}</text>)}
+            {MARCAS_X.filter((r) => r !== 1.5 || w > 480).map((r) => <text key={r} className="eje" x={X(r)} y={alto - 8} textAnchor="middle">{cociente(r)}</text>)}
             <line className="ahora" x1={X(actual.r)} x2={X(actual.r)} y1={M.t - 6} y2={alto - M.b} />
             {lineas.map((l) => <path key={l.clave} className={`linea ${l.clave}`} d={traza(l.clave)} />)}
             {lineas.map((l) => <circle key={l.clave} className={`punto ${l.clave}`} cx={X(actual.r)} cy={Y(c(actual, l.clave))} r={4.5} />)}
