@@ -2,6 +2,7 @@ import {useMemo, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {Check, CheckCheck} from 'lucide-react';
 import {Forma, Interruptor} from '../comp/ui';
+import {Ayuda} from '../comp/Ayuda';
 import {usePlanta} from '../lib/datos';
 import {PRIORIDAD, type Prioridad} from '../lib/estado';
 import {ciclos} from '../lib/formato';
@@ -22,7 +23,7 @@ export default function VistaAlarmas({t, vistos, onVistos, real, onReal}: Props)
     <div className="hoja alarmas">
       <div className="encabezado">
         <div><h1 tabIndex={-1}>Registro de alarmas</h1>
-          <p className="resumen">{pasados.length} avisos hasta el ciclo {t} del replay. El registro se completa a medida que avanza.</p></div>
+          <p className="resumen">Cada vez que un motor cruza un límite queda anotado aquí: {pasados.length} avisos hasta el ciclo {t} del replay, y la lista crece a medida que avanza. Alta: quedan 30 vuelos o menos. Media: menos de 60, o anomalía sostenida<Ayuda t="anomalia" claro />. Baja: una zona con sensores desviados.</p></div>
         <Interruptor activo={real} onCambia={onReal}>Mostrar la vida real</Interruptor>
       </div>
       <div className="filtros">
@@ -55,7 +56,7 @@ export default function VistaAlarmas({t, vistos, onVistos, real, onReal}: Props)
           </AnimatePresence>
         </ul>
       )}
-      <p className="nota">Los avisos de zona indican sensores desviados, no una pieza averiada. Los que ya estaban activos al arrancar el replay figuran como «Al iniciar». Los reconocimientos se borran al reiniciar.</p>
+      <p className="nota">«Reconocer» equivale a decir «visto»: quita el aviso de la cuenta de pendientes. Con «Mostrar la vida real» se ve cuántos vuelos le quedaban de verdad al motor cuando saltó cada aviso. Los avisos de zona señalan sensores desviados, no una pieza averiada; los que ya estaban activos al arrancar el replay figuran como «Al iniciar».</p>
     </div>
   );
 }

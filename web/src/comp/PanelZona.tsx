@@ -5,6 +5,8 @@ import {Grafica} from './Grafica';
 import {NOMBRE, type Zona} from '../motor/perfil';
 import {nivel, TEXTO_NIVEL} from '../lib/color';
 import {dec, dec2, sigmas} from '../lib/formato';
+import {fraseDesv} from '../lib/frases';
+import {Ayuda} from './Ayuda';
 import {rotulo, usePlanta, type Viva} from '../lib/datos';
 
 /** Escala común a los sensores de una zona, para que se puedan comparar entre sí. */
@@ -42,13 +44,13 @@ export function PanelZona({zona, maquina, ciclo, xMax, onCierra}: {zona: Zona; m
         <h2>{NOMBRE[zona].largo}</h2>
         <button type="button" ref={cerrar} onClick={onCierra} aria-label="Cerrar los sensores de la zona"><X size={18} /></button>
       </header>
-      <p className={`lectura-zona n${n}`}><b>{sigmas(d)}</b> {n ? (n === 2 ? 'Sensores de esta zona muy desviados' : 'Sensores de esta zona desviados') : 'Sensores de esta zona dentro de lo normal'}</p>
+      <p className={`lectura-zona n${n}`}><b>{sigmas(d)}<Ayuda t="sigma" /></b> {fraseDesv(d)}</p>
       {claves.length ? (
         <ul>{claves.map((k) => <SensorMini key={k} maquina={maquina} clave={k} ciclo={ciclo} dom={dom} xMax={xMax} />)}</ul>
       ) : <p className="nota">En esta máquina los sensores de la zona no varían y se han descartado.</p>}
       <p className="nota">
-        Valores normalizados por régimen de vuelo; 0 es la media. La desviación de la zona es la mayor de sus sensores frente al
-        estado sano, suavizada con 5 ciclos. Señala qué sensores se apartan, no identifica una pieza averiada.
+        Cada gráfica es un sensor: 0 es su valor habitual en esta condición de vuelo. La cifra de la zona es la de su sensor más
+        desviado, suavizada con los últimos 5 vuelos. Señala dónde mirar, no identifica una pieza averiada.
       </p>
       <span className="sr" role="status">{TEXTO_NIVEL[n]}</span>
     </motion.aside>
