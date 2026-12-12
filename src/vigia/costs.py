@@ -7,7 +7,7 @@ import pandas as pd
 C_PLAN = 2_000_000  # retirada planificada de un turbofán de pasillo único, orden de magnitud del sector
 R_DEFAULT = 2  # un fallo en servicio cuesta unas dos veces una retirada planificada
 HORIZONTES = (15, 30, 50)
-RATIOS = np.geomspace(1.5, 100, 25)
+RATIOS = np.unique(np.r_[np.geomspace(1.5, 100, 25), 2, 5])  # incluye los ejemplos de avión (2) y de planta (5)
 UMBRALES = np.concatenate([[.0025, .005, .01, .015], np.arange(2, 99, 2) / 100])
 EDADES = np.arange(10, 1001, 5)
 

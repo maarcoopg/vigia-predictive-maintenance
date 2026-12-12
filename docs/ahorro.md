@@ -14,7 +14,7 @@ Cada motor funciona desde nuevo hasta su primera retirada o fallo. Un ciclo equi
 - Anomalías: la misma regla de espera, con el primer aviso del detector.
 - Oráculo: conoce el futuro, retira en L y paga una intervención planificada. Es una cota inferior.
 
-Escenario por defecto: retirada planificada C_plan = 2.000.000 € y fallo en servicio 2 veces más caro (C_fallo = 4.000.000 €), órdenes de magnitud publicados para un turbofán de pasillo único. Son supuestos ilustrativos, no datos de ninguna aerolínea. El resultado depende sobre todo de r = C_fallo / C_plan: se exploran 25 valores entre 1,5 y 100 para d = 15, 30, 50 vuelos. d es el tiempo necesario para planificar la retirada; 30 vuelos son alrededor de una semana para un avión que vuela 4-6 veces al día.
+Escenario por defecto: retirada planificada C_plan = 2.000.000 € y fallo en servicio 2 veces más caro (C_fallo = 4.000.000 €), órdenes de magnitud publicados para un turbofán de pasillo único. Son supuestos ilustrativos, no datos de ninguna aerolínea. El resultado depende sobre todo de r = C_fallo / C_plan: se exploran 27 valores entre 1,5 y 100 para d = 15, 30, 50 vuelos. d es el tiempo necesario para planificar la retirada; 30 vuelos son alrededor de una semana para un avión que vuela 4-6 veces al día.
 
 > **Por qué no se dan euros por vuelo.** Los motores simulados fallan tras unos 200 vuelos; uno real dura más de 10.000. Dividir el coste de una retirada entre la vida simulada daría un coste por vuelo unas 50 veces mayor que el real. Por eso se comparan las estrategias en porcentaje, que no depende de esa escala.
 
