@@ -4,11 +4,12 @@ const avisa = new Set<() => void>();
 addEventListener('popstate', () => avisa.forEach((f) => f()));
 const suscribe = (f: () => void) => { avisa.add(f); return () => { avisa.delete(f); }; };
 
-export type Vista = {nombre: 'planta'} | {nombre: 'maquina'; id: string} | {nombre: 'alarmas'} | {nombre: 'perdida'};
+export type Vista = {nombre: 'planta'} | {nombre: 'maquina'; id: string} | {nombre: 'alarmas'} | {nombre: 'como'} | {nombre: 'perdida'};
 export function leer(ruta: string): Vista {
   const r = ruta.replace(/\/+$/, '') || '/';
   if (r === '/') return {nombre: 'planta'};
   if (r === '/alarmas') return {nombre: 'alarmas'};
+  if (r === '/como-funciona') return {nombre: 'como'};
   const m = r.match(/^\/maquina\/([\w-]+)$/);
   return m ? {nombre: 'maquina', id: m[1]} : {nombre: 'perdida'};
 }

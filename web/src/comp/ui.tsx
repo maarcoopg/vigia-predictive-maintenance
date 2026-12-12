@@ -5,6 +5,7 @@ import {ESTADO, type Estado, type Prioridad} from '../lib/estado';
 import {usePlanta} from '../lib/datos';
 import {reloj, useReloj, VELOCIDADES} from '../lib/replay';
 import {Enlace} from '../lib/ruta';
+import {Ayuda} from './Ayuda';
 
 /** Marca: la espiral blanca que llevan pintada las ojivas para saber si el fan está girando. */
 export function Marca({tam = 30}: {tam?: number}) {
@@ -50,12 +51,12 @@ export function Interruptor({activo, onCambia, children}: {activo: boolean; onCa
   );
 }
 
-// Secciones de la web. Ahorro y metodología ya tienen sitio: basta con marcarlas como listas.
+// Secciones de la web. Ahorro ya tiene sitio: basta con marcarla como lista.
 const SECCIONES = [
   {href: '/', texto: 'Planta', lista: true},
   {href: '/alarmas', texto: 'Alarmas', lista: true},
+  {href: '/como-funciona', texto: 'Cómo funciona', lista: true},
   {href: '/ahorro', texto: 'Ahorro', lista: false},
-  {href: '/metodologia', texto: 'Metodología', lista: false},
 ];
 export function Cabecera({ruta, pendientes}: {ruta: string; pendientes: number}) {
   return (
@@ -94,7 +95,7 @@ export function Barra() {
         <input type="range" min={0} max={max} step={1} value={t} onChange={(e) => reloj.irA(+e.target.value)} aria-label="Posición del replay, en ciclos"
           aria-valuetext={`${t} de ${max} ciclos`} style={{'--p': `${max ? (t / max) * 100 : 0}%`} as React.CSSProperties} />
       </div>
-      <p className="lectura"><b>+{t}</b> de {max} ciclos</p>
+      <p className="lectura"><b>+{t}</b> de {max} ciclos<Ayuda t="ciclo" /></p>
       <div className="velocidad" role="radiogroup" aria-label="Velocidad del replay">
         {VELOCIDADES.map((v) => (
           <button key={v} type="button" role="radio" aria-checked={vel === v} onClick={() => reloj.velocidad(v)} title={`${v} ${v === 1 ? 'ciclo' : 'ciclos'} por segundo`}>

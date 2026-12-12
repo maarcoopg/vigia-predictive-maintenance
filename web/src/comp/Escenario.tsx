@@ -5,11 +5,14 @@ import MotorSVG from '../motor/MotorSVG';
 import {NOMBRE, ZONAS, type Zona} from '../motor/perfil';
 import {nivel, TEXTO_NIVEL} from '../lib/color';
 import {sigmas} from '../lib/formato';
+import {Ayuda} from './Ayuda';
 
 type Props = {
   clave: string; zonas: Record<Zona, number | null>; sel: Zona | null; onSel: (z: Zona | null) => void;
   explotado: boolean; onExplota: (v: boolean) => void; regimen: number; modo: 'planta' | 'maquina' | 'oculto';
   panel: ReactNode; children: ReactNode;
+  /** La guía de inicio ocupa la columna derecha en escritorio: el motor se aparta. */
+  guia?: boolean;
 };
 const hayWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -35,12 +38,12 @@ export default function Escenario(p: Props) {
     const c = caja.current!, w = c.clientWidth, h = c.clientHeight, t = texto.current?.offsetHeight ?? 0;
     if (w >= 1000) {
       const izq = actual.current && modo === 'planta' ? 36 : modo === 'planta' ? Math.min(430, w * 0.3) : 330;
-      const der = actual.current ? 430 : 30;
+      const der = actual.current ? 430 : p.guia && modo === 'planta' ? 380 : 30;
       return {x: izq, y: 66, w: w - izq - der, h: h - 66 - 124};
     }
     const arriba = Math.min(t + 64, h * 0.62);
     return {x: 10, y: arriba, w: w - 20, h: h - arriba - 118};
-  }, [modo]);
+  }, [modo, p.guia]);
   const reencuadra = useCallback(() => {
     if (!caja.current || !caja.current.clientWidth) return;
     const e = encuadre();
@@ -94,7 +97,7 @@ export default function Escenario(p: Props) {
   useEffect(() => { if (previa.current !== p.clave) { previa.current = p.clave; escena.current?.rearmar(); } }, [p.clave]);
 
   return (
-    <section className={`escenario ${modo}${sel ? ' con-panel' : ''}${listo ? ' listo' : ''}`} hidden={modo === 'oculto'} aria-label="Motor en corte">
+    <section className={`escenario ${modo}${sel ? ' con-panel' : ''}${p.guia ? ' con-guia' : ''}${listo ? ' listo' : ''}`} hidden={modo === 'oculto'} aria-label="Motor en corte">
       <div className="celda" ref={caja}>
         <div ref={lienzo} className="lienzo" />
         {motor === 'svg' && <div className="plano" style={svgTop}><MotorSVG zonas={p.zonas} base="#8b9491" neutra="#5c6462" detalle explotado={explotado} sel={sel} onElige={(z) => onSel(z === sel ? null : z)} titulo="Sección del motor por zonas" /></div>}
@@ -108,6 +111,7 @@ export default function Escenario(p: Props) {
         <button type="button" className="separa" onClick={() => p.onExplota(!explotado)} aria-pressed={explotado}>
           {explotado ? <Minimize2 size={16} /> : <Layers size={16} />}{explotado ? 'Volver a montar' : 'Separar módulos'}
         </button>
+        <p className="rotulos-titulo">Desviación de los sensores por zona<Ayuda t="sigma" /></p>
         <div className="rotulos" role="group" aria-label="Zonas del motor">
           {ZONAS.map((z) => {
             const n = nivel(p.zonas[z]);
