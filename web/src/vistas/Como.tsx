@@ -130,6 +130,10 @@ export default function VistaComo() {
             (mediana) de 41 y 59 ciclos. En FD001, un tercio de esos avisos llega con menos de 20 ciclos de margen.
           </li>
         </ul>
+        <p className="a-ahorro">
+          <b>¿Y cuánto ahorra?</b> Traducidos a costes, los avisos se comparan con volar hasta el fallo y con revisar por calendario, con
+          supuestos que se pueden cambiar. <Enlace href="/ahorro">Ver el ahorro<ArrowRight size={15} /></Enlace>
+        </p>
       </section>
 
       <section aria-labelledby="c-limites" className="bloque">
@@ -138,7 +142,7 @@ export default function VistaComo() {
           <li>Los datos son <b>simulados</b>. Ninguna lectura procede de un motor en servicio.</li>
           <li>Todo se ha validado con motores que el modelo no vio, pero el conjunto de prueba oficial de la NASA aún no se ha usado: queda reservado para una única evaluación final.</li>
           <li>No es un criterio de mantenimiento real. En una flota de verdad la mayoría de los motores se revisan antes de averiarse y habría que volver a calibrar el modelo.</li>
-          <li>Pendiente: traducir los avisos a euros, comparando el mantenimiento correctivo, el preventivo y el predictivo.</li>
+          <li>El ahorro se calcula con costes supuestos, no con datos de ninguna aerolínea ni empresa: depende sobre todo de cuánto más cuesta un fallo que una retirada planificada.</li>
         </ul>
       </section>
 

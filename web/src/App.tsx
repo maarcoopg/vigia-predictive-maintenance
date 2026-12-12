@@ -11,6 +11,7 @@ import {TextoPlanta, VistaPlanta} from './vistas/Planta';
 import {TextoMaquina, VistaMaquina, ejeX} from './vistas/Maquina';
 import VistaAlarmas from './vistas/Alarmas';
 import VistaComo from './vistas/Como';
+import VistaAhorro from './vistas/Ahorro';
 import {Guia, useGuia} from './comp/Guia';
 
 export default function App() {
@@ -43,10 +44,10 @@ function Sala({planta}: {planta: Planta}) {
   const i = indice(maquina, t), ciclo = i + 1, fin = ciclo >= maquina.life;
   const zonas = useMemo(() => Object.fromEntries(Object.keys(NOMBRE).map((z) => [z, maquina.datos.zones[z as Zona][i]])) as Record<Zona, number | null>, [maquina, i]);
 
-  const modo = perdida || vista.nombre === 'alarmas' || vista.nombre === 'como' ? 'oculto' : vista.nombre === 'maquina' ? 'maquina' : 'planta';
+  const modo = perdida || vista.nombre === 'alarmas' || vista.nombre === 'como' || vista.nombre === 'ahorro' ? 'oculto' : vista.nombre === 'maquina' ? 'maquina' : 'planta';
   useEffect(() => { ponZona(null); }, [ruta]);
   useEffect(() => {
-    document.title = pedida ? `${pedida.name} · Vigía` : vista.nombre === 'alarmas' ? 'Alarmas · Vigía' : vista.nombre === 'como' ? 'Cómo funciona · Vigía' : perdida ? 'Página no encontrada · Vigía' : 'Vigía · Mantenimiento predictivo de motores de avión';
+    document.title = pedida ? `${pedida.name} · Vigía` : vista.nombre === 'alarmas' ? 'Alarmas · Vigía' : vista.nombre === 'como' ? 'Cómo funciona · Vigía' : vista.nombre === 'ahorro' ? 'Ahorro · Vigía' : perdida ? 'Página no encontrada · Vigía' : 'Vigía · Mantenimiento predictivo de motores de avión';
   }, [pedida, vista.nombre, perdida]);
   const primera = useRef(true);
   useEffect(() => { // al cambiar de vista, el foco va a su título
@@ -70,6 +71,7 @@ function Sala({planta}: {planta: Planta}) {
         {modo === 'planta' && <VistaPlanta orden={orden} t={t} />}
         {modo === 'maquina' && <VistaMaquina maquina={maquina} ciclo={ciclo} real={real} onReal={ponReal} onZona={(z) => { ponZona(z); scrollTo({top: 0, behavior: 'smooth'}); }} />}
         {vista.nombre === 'como' && <VistaComo />}
+        {vista.nombre === 'ahorro' && <VistaAhorro />}
         {vista.nombre === 'alarmas' && <VistaAlarmas t={t} vistos={vistos} onVistos={ponVistos} real={real} onReal={ponReal} />}
         {perdida && <div className="mensaje"><h1 tabIndex={-1}>Esta página no existe</h1><p>La dirección no corresponde a ninguna máquina ni sección.</p><Enlace href="/" className="boton">Ver la planta</Enlace></div>}
       </main>

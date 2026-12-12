@@ -38,5 +38,17 @@ export const GLOSARIO = {
     titulo: 'Estado de cada motor',
     texto: 'Prioridad alta: la estimación baja de 30 vuelos. Vigilancia: baja de 60 o el detector ha visto una anomalía sostenida. Normal: ninguna de las dos.',
   },
+  cociente: {
+    titulo: 'Cociente de costes',
+    texto: 'Cuántas veces cuesta más un fallo en servicio que una retirada planificada del mismo motor. El fallo suma la avería mayor, el avión parado sin aviso, los vuelos cancelados y la logística de urgencia. En aviación ronda 2; en una planta, donde una avería para la línea entera, puede ser 5 o mucho más.',
+  },
+  antelacion: {
+    titulo: 'Antelación',
+    texto: 'Los vuelos que hacen falta entre el aviso y la retirada para organizarla: motor de repuesto, taller y hueco en la programación. Si el aviso llega con menos margen, el motor falla antes y se paga el fallo.',
+  },
+  oraculo: {
+    titulo: 'Oráculo',
+    texto: 'Una estrategia imposible que conoce el futuro: retira cada motor justo en su último vuelo seguro. No sirve para usarla, sino como referencia: marca el mínimo que se podría gastar.',
+  },
 } as const;
 export type Termino = keyof typeof GLOSARIO;
