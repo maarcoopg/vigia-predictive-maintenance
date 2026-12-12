@@ -51,23 +51,23 @@ export function Interruptor({activo, onCambia, children}: {activo: boolean; onCa
   );
 }
 
-// Secciones de la web. Ahorro ya tiene sitio: basta con marcarla como lista.
-const SECCIONES = [
-  {href: '/', texto: 'Planta', lista: true},
-  {href: '/alarmas', texto: 'Alarmas', lista: true},
-  {href: '/como-funciona', texto: 'Cómo funciona', lista: true},
-  {href: '/ahorro', texto: 'Ahorro', lista: false},
+// Secciones de la web. «corto» es el nombre que cabe en un móvil estrecho.
+const SECCIONES: {href: string; texto: string; corto?: string}[] = [
+  {href: '/', texto: 'Planta'},
+  {href: '/alarmas', texto: 'Alarmas'},
+  {href: '/ahorro', texto: 'Ahorro'},
+  {href: '/como-funciona', texto: 'Cómo funciona', corto: 'Método'},
 ];
 export function Cabecera({ruta, pendientes}: {ruta: string; pendientes: number}) {
   return (
     <header className="cabecera">
       <Enlace href="/" className="marca"><Marca /><span>Vigía</span></Enlace>
       <nav aria-label="Secciones">
-        {SECCIONES.filter((s) => s.lista).map((s) => {
+        {SECCIONES.map((s) => {
           const aqui = s.href === '/' ? ruta === '/' || ruta.startsWith('/maquina') : ruta.startsWith(s.href);
           return (
             <Enlace key={s.href} href={s.href} aria-current={aqui ? 'page' : undefined}>
-              {s.texto}{s.href === '/alarmas' && pendientes > 0 && <span className="cuenta"><span className="sr">, sin reconocer: </span>{pendientes}</span>}
+              {s.corto ? <><span className="largo">{s.texto}</span><span className="corto">{s.corto}</span></> : s.texto}{s.href === '/alarmas' && pendientes > 0 && <span className="cuenta"><span className="sr">, sin reconocer: </span>{pendientes}</span>}
             </Enlace>
           );
         })}
