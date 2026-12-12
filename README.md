@@ -12,9 +12,11 @@ vigia estima cuántos ciclos le quedan a un motor turbofán antes de fallar (RUL
 - **Anomalías:** un detector aparte avisa cuando los sensores se alejan del estado sano de forma sostenida.
 - **Evaluación sin trampas:** validación por motores completos, comparación con modelos más simples y resultados publicados aunque la red no gane en todo.
 
-Detalle en [`docs/`](docs/): [datos](docs/datos.md), [modelos de referencia](docs/baselines.md), [LightGBM](docs/lightgbm.md), [anomalías](docs/anomalias.md) y [red de supervivencia](docs/supervivencia.md).
+Detalle en [`docs/`](docs/): [datos](docs/datos.md), [modelos de referencia](docs/baselines.md), [LightGBM](docs/lightgbm.md), [anomalías](docs/anomalias.md), [red de supervivencia](docs/supervivencia.md) y [ahorro](docs/ahorro.md).
 
-Siguiente paso: traducir el aviso a euros (mantenimiento correctivo, preventivo y predictivo) y una única evaluación final en el test oficial.
+- **Ahorro:** simulación de cinco estrategias de mantenimiento con costes ilustrativos. Con un fallo dos veces más caro que una retirada planificada y 30 vuelos para organizarla, el predictivo gasta un 44 % menos que volar hasta el fallo y un 25-34 % menos que retirar por calendario ([detalle](docs/ahorro.md)).
+
+Siguiente paso: una única evaluación final en el test oficial.
 
 ## Resultados hasta ahora
 
@@ -96,6 +98,7 @@ python -m vigia.data.profile    # regenera docs/datos.md
 python -m vigia.run_baselines   # regenera docs/baselines.md y sus gráficas
 python -m vigia.run_lgbm        # regenera docs/lightgbm.md y sus gráficas (varios minutos)
 python -m vigia.run_anomaly     # regenera docs/anomalias.md y sus gráficas
+python -m vigia.run_costs       # regenera docs/ahorro.md (después de run_survival y run_anomaly)
 pytest                          # tests
 ```
 
@@ -133,6 +136,7 @@ src/vigia/run_baselines.py  evaluación -> docs/baselines.md
 src/vigia/run_lgbm.py       evaluación -> docs/lightgbm.md
 src/vigia/run_anomaly.py    evaluación -> docs/anomalias.md
 src/vigia/run_survival.py   evaluación -> docs/supervivencia.md (gráficas y texto en report_survival.py)
+src/vigia/costs.py          simulación económica -> docs/ahorro.md (run_costs.py)
 src/vigia/export_web.py     datos del replay -> web/public/data/
 web/                        la web: vistas de planta, máquina y alarmas, y motor 3D
 reports/                    resultados en JSON
