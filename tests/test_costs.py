@@ -1,4 +1,4 @@
-﻿"""Ejemplos manuales y aislamiento de la selección económica."""
+"""Ejemplos manuales y aislamiento de la selección económica."""
 import json
 
 import numpy as np
@@ -114,3 +114,15 @@ def test_cruce_no_monotono():
     rejilla = [{'r': r, 'resumen': {'predictivo': {'ahorro_pct': {'calendario': a}}}}
                for r, a in [(2, -1), (3, 1), (4, -1), (5, 2)]]
     assert cruces(rejilla, 'calendario') == {'primero': 3, 'sostenido_hasta_100': 5}
+
+
+def test_umbral_cruzado_usa_solo_el_origen():
+    """τ sale del subconjunto de origen aunque el destino prefiriese otro."""
+    from vigia.costs import umbral_cruzado
+    m = lambda u, fallo, vuelos: {'unit': u, 'fold': 0, 'fallo': fallo, 'vuelos': vuelos}
+    origen = {'predictivo': [(.1, [m(1, False, 90)]), (.5, [m(1, True, 100)])]}
+    destino = {'predictivo': [(.1, [m(2, True, 100)]), (.5, [m(2, False, 99)])]}
+    evaluado = {'motores': {'correctivo': [m(2, True, 100)], 'calendario': [m(2, False, 50)]}}
+    x = umbral_cruzado(origen, destino, 2, evaluado)
+    assert x['tau'] == .1 and x['tasa_fallos'] == 1.0
+    assert x['ahorro_pct']['correctivo'] == 0

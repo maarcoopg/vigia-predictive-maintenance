@@ -16,7 +16,7 @@ Cada motor funciona desde nuevo hasta su primera retirada o fallo. Un ciclo equi
 
 Escenario por defecto: retirada planificada C_plan = 2.000.000 € y fallo en servicio 2 veces más caro (C_fallo = 4.000.000 €), órdenes de magnitud publicados para un turbofán de pasillo único. Son supuestos ilustrativos, no datos de ninguna aerolínea. El resultado depende sobre todo de r = C_fallo / C_plan: se exploran 27 valores entre 1,5 y 100 para d = 15, 30, 50 vuelos. d es el tiempo necesario para planificar la retirada; 30 vuelos son alrededor de una semana para un avión que vuela 4-6 veces al día.
 
-> **Por qué no se dan euros por vuelo.** Los motores simulados fallan tras unos 200 vuelos; uno real dura más de 10.000. Dividir el coste de una retirada entre la vida simulada daría un coste por vuelo unas 50 veces mayor que el real. Por eso se comparan las estrategias en porcentaje, que no depende de esa escala.
+> **Por qué no se dan euros por vuelo.** Los motores simulados fallan tras unos 200 vuelos; uno real dura más de 10.000. Dividir el coste de una retirada entre la vida simulada daría un coste por vuelo unas 50 veces mayor que el real. Por eso se comparan las estrategias en porcentaje. Aun así, los porcentajes son de esta simulación y no se trasladan tal cual a motores reales: con vidas 50 veces más largas y la misma antelación de 30 vuelos, el aviso sería proporcionalmente mucho más holgado y el reparto de costes, distinto.
 
 ## Cómo se eligen las decisiones
 
@@ -60,6 +60,19 @@ Ahorro positivo significa gastar menos. «Coste relativo» es el coste por vuelo
 | FD004 | 50 | anomalias | 160 | 39,4 | 31,4 | 20,1 [16,7; 23,4] | 5,2 [-0,3; 10,2] |
 | FD004 | 50 | calendario | 169 | 16,1 | 76,6 | 15,7 [12,3; 19,1] | 0,0 [0,0; 0,0] |
 | FD004 | 50 | predictivo | 121 | 6,8 | 28,9 | 39,5 [37,5; 41,2] | 28,2 [24,4; 31,6] |
+
+## Comprobación sin fuga indirecta
+
+Al elegir τ con los otros folds se usan predicciones de modelos que sí vieron el fold evaluado al entrenarse: es una fuga indirecta. Para medir cuánto pesa, τ se elige con el otro subconjunto (sus modelos nunca vieron estos motores) y se aplica sin retocar. El calendario no cambia.
+
+| Subconjunto evaluado | d | τ elegido en | τ | Ahorro frente a correctivo %: por folds / cruzado | Ahorro frente a calendario %: por folds / cruzado | Fallos %: por folds / cruzado |
+|---|---:|---|---:|---|---|---|
+| FD001 | 15 | FD004 | 0,06 | 48,3 / 48,0 | 30,3 / 29,9 | 0,0 / 0,0 |
+| FD001 | 30 | FD004 | 0,04 | 44,5 / 45,2 | 25,1 / 26,1 | 3,0 / 1,0 |
+| FD001 | 50 | FD004 | 0,12 | 39,2 / 40,5 | 18,1 / 19,9 | 6,0 / 7,0 |
+| FD004 | 15 | FD001 | 0,08 | 46,6 / 46,3 | 36,6 / 36,2 | 1,6 / 2,8 |
+| FD004 | 30 | FD001 | 0,04 | 44,0 / 44,6 | 33,6 / 34,2 | 2,4 / 0,8 |
+| FD004 | 50 | FD001 | 0,12 | 39,5 / 40,0 | 28,2 / 28,8 | 6,8 / 5,6 |
 
 ## Parámetros elegidos por fold
 
@@ -127,4 +140,4 @@ En C-MAPSS el «fallo» es el final de la simulación (un umbral de degradación
 
 Es una simulación económica de una sola vida por motor, sin recambios sucesivos, disponibilidad de taller, descuento temporal, combustible, ingresos ni costes separados por falsas alarmas. El fallo y la intervención tienen costes constantes hipotéticos. No es una estimación de ahorro operativo garantizado ni una recomendación de seguridad.
 
-Las predicciones ya existentes son fuera de muestra, pero esta selección sobre sus folds no sustituye una validación anidada completa: los modelos que produjeron las predicciones de otros folds pudieron entrenarse con motores del fold reservado. El detector ya se modificó tras observar validación. Los IC no incluyen esa incertidumbre ni la del ajuste de políticas. Todos los motores acaban fallando y no representan una flota operativa completa. El oráculo usa información futura únicamente como referencia ideal.
+Las predicciones ya existentes son fuera de muestra, pero esta selección sobre sus folds no sustituye una validación anidada completa: los modelos que produjeron las predicciones de otros folds se entrenaron con motores del fold reservado (ver la comprobación cruzada). El detector ya se modificó tras observar validación. Los IC no incluyen esa incertidumbre ni la del ajuste de políticas. Todos los motores acaban fallando y no representan una flota operativa completa. El oráculo usa información futura únicamente como referencia ideal.

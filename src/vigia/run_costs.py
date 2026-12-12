@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from vigia.costs import (C_PLAN, R_DEFAULT, HORIZONTES, RATIOS, EDADES, UMBRALES,
-                         preparar, candidatos, evaluar, bootstrap_ahorro)
+                         preparar, candidatos, evaluar, bootstrap_ahorro, umbral_cruzado)
 from vigia.data.load import REPO_ROOT
 
 
@@ -62,7 +62,9 @@ def generar(root=REPO_ROOT):
         'que vuela 4-6 veces al día.', '',
         '> **Por qué no se dan euros por vuelo.** Los motores simulados fallan tras unos 200 vuelos; uno real dura '
         'más de 10.000. Dividir el coste de una retirada entre la vida simulada daría un coste por vuelo unas 50 veces '
-        'mayor que el real. Por eso se comparan las estrategias en porcentaje, que no depende de esa escala.', '',
+        'mayor que el real. Por eso se comparan las estrategias en porcentaje. Aun así, los porcentajes son de esta '
+        'simulación y no se trasladan tal cual a motores reales: con vidas 50 veces más largas y la misma antelación '
+        'de 30 vuelos, el aviso sería proporcionalmente mucho más holgado y el reparto de costes, distinto.', '',
         '## Cómo se eligen las decisiones', '',
         'Para cada fold y cada ratio se minimiza el coste por vuelo en los motores de los otros folds. '
         'Solo entonces se aplica N o τ a los motores del fold reservado. La rejilla fija de N va de '
@@ -80,7 +82,7 @@ def generar(root=REPO_ROOT):
         'la media incluye todos los motores.', '',
         '| Subconjunto | d | Estrategia | Coste relativo | Fallos % | Vuelos tirados medios | Ahorro correctivo % [IC95] | Ahorro calendario % [IC95] |',
         '|---|---:|---|---:|---:|---:|---|---|']
-    parametros, puntos = [], []
+    parametros, puntos, caches, defectos = [], [], {}, {}
     (root / 'docs/img').mkdir(parents=True, exist_ok=True)
     for subset in ('FD001', 'FD004'):
         origen = root / 'data/interim'
@@ -90,6 +92,7 @@ def generar(root=REPO_ROOT):
         fig, ejes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
         for d in HORIZONTES:
             cache = candidatos(datos, d)
+            caches[subset, d] = cache
             defecto = evaluar(cache, R_DEFAULT)
             for estrategia, resumen in defecto['resumen'].items():
                 resumen['ic95_ahorro_pct'] = {base: bootstrap_ahorro(
@@ -107,8 +110,11 @@ def generar(root=REPO_ROOT):
             for r in RATIOS:
                 punto = evaluar(cache, float(r), c_plan=1)
                 punto.pop('motores')
+                for resumen in punto['resumen'].values():
+                    resumen.pop('euros_por_1000_vuelos')  # aquí los costes van en unidades de C_plan
                 rejilla.append(punto)
             cruce = {base: cruces(rejilla, base) for base in ('correctivo', 'calendario')}
+            defectos[subset, d] = defecto
             informe['subsets'][subset][str(d)] = {'defecto': defecto, 'rejilla': rejilla, 'cruces': cruce}
             web['subsets'][subset][str(d)] = [
                 {'r': p['r'], 'parametros': p['parametros'], 'estrategias': {
@@ -134,6 +140,24 @@ def generar(root=REPO_ROOT):
         fig.savefig(root / f'docs/img/ahorro_{subset}.png', dpi=150)
         plt.close(fig)
         print(f'{subset}: {datos.unit.nunique()} motores procesados')
+    cruzado = ['', '## Comprobación sin fuga indirecta', '',
+               'Al elegir τ con los otros folds se usan predicciones de modelos que sí vieron el fold evaluado al '
+               'entrenarse: es una fuga indirecta. Para medir cuánto pesa, τ se elige con el otro subconjunto '
+               '(sus modelos nunca vieron estos motores) y se aplica sin retocar. El calendario no cambia.', '',
+               '| Subconjunto evaluado | d | τ elegido en | τ | Ahorro frente a correctivo %: por folds / cruzado | '
+               'Ahorro frente a calendario %: por folds / cruzado | Fallos %: por folds / cruzado |',
+               '|---|---:|---|---:|---|---|---|']
+    informe['cruzado'] = {}
+    for destino, origen in (('FD001', 'FD004'), ('FD004', 'FD001')):
+        for d in HORIZONTES:
+            x = umbral_cruzado(caches[origen, d], caches[destino, d], R_DEFAULT, defectos[destino, d])
+            base = defectos[destino, d]['resumen']['predictivo']
+            informe['cruzado'][f'{destino}_{d}'] = dict(x, origen=origen)
+            cruzado.append(f"| {destino} | {d} | {origen} | {es(x['tau'], 4 if x['tau'] < .02 else 2)} | "
+                           f"{es(base['ahorro_pct']['correctivo'])} / {es(x['ahorro_pct']['correctivo'])} | "
+                           f"{es(base['ahorro_pct']['calendario'])} / {es(x['ahorro_pct']['calendario'])} | "
+                           f"{es(100 * base['tasa_fallos'])} / {es(100 * x['tasa_fallos'])} |")
+    lineas += cruzado
     lineas += ['', '## Parámetros elegidos por fold', '',
                '| Subconjunto | d | Fold | N | τ |', '|---|---:|---:|---:|---:|', *parametros, '',
                '## Punto de cruce', '',
@@ -158,7 +182,7 @@ def generar(root=REPO_ROOT):
                'de ahorro operativo garantizado ni una recomendación de seguridad.', '',
                'Las predicciones ya existentes son fuera de muestra, pero esta selección sobre sus folds '
                'no sustituye una validación anidada completa: los modelos que produjeron las predicciones '
-               'de otros folds pudieron entrenarse con motores del fold reservado. El detector ya se '
+               'de otros folds se entrenaron con motores del fold reservado (ver la comprobación cruzada). El detector ya se '
                'modificó tras observar validación. Los IC no incluyen esa incertidumbre ni la del ajuste '
                'de políticas. Todos los motores acaban fallando y no representan una flota operativa completa. '
                'El oráculo usa información futura únicamente como referencia ideal.', '']

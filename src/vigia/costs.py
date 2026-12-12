@@ -1,4 +1,4 @@
-﻿"""Simulación de mantenimiento con predicciones fuera de muestra."""
+"""Simulación de mantenimiento con predicciones fuera de muestra."""
 from __future__ import annotations
 
 import numpy as np
@@ -122,6 +122,24 @@ def evaluar(cache, r, c_plan=C_PLAN):
             'ahorro_pct': {base: 100 * (1 - coste / coste_por_vuelo(salida[base], r, c_plan))
                            for base in ('correctivo', 'calendario')}}
     return {'r': float(r), 'parametros': parametros, 'resumen': resumen, 'motores': salida}
+
+
+def umbral_cruzado(cache_origen, cache_destino, r, evaluado):
+    """Comprobación sin fuga indirecta: τ se elige con OTRO conjunto de motores.
+
+    Las predicciones de un fold salen de modelos que vieron los demás folds, así
+    que elegir τ con ellas deja pasar información indirecta del fold evaluado. Los
+    modelos de un subconjunto nunca vieron motores del otro: si el ahorro apenas
+    cambia al elegir τ allí, esa fuga no mueve el resultado. El calendario se
+    mantiene como en ``evaluado`` (sus edades solo usan vidas de otros folds).
+    """
+    costes = [coste_por_vuelo(filas, r) for _, filas in cache_origen['predictivo']]
+    tau, _ = cache_origen['predictivo'][int(np.argmin(costes))]
+    filas = dict(cache_destino['predictivo'])[tau]
+    coste = coste_por_vuelo(filas, r)
+    return {'tau': tau, 'tasa_fallos': float(np.mean([m['fallo'] for m in filas])),
+            'ahorro_pct': {base: 100 * (1 - coste / coste_por_vuelo(evaluado['motores'][base], r))
+                           for base in ('correctivo', 'calendario')}}
 
 
 def bootstrap_ahorro(registros, referencia, n_boot=10_000, seed=42):
