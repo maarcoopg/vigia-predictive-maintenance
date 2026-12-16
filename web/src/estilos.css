@@ -60,6 +60,8 @@ body:has(main.oculto) .cabecera { position: relative; background: var(--celda); 
 .escenario[hidden] { display: none; }
 .celda { position: relative; height: calc(100svh - var(--barra) - 76px); min-height: 600px; max-height: 900px; }
 .maquina .celda { min-height: 580px; max-height: 800px; }
+/* En pantallas bajas el botón de la portada pisaba el rótulo de las zonas. */
+@media (min-width: 1000px) { .planta .celda { min-height: 690px; } }
 .lienzo { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
 .lienzo:has(canvas) { opacity: 1; }
 .lienzo canvas { display: block; touch-action: pan-y; cursor: grab; }
