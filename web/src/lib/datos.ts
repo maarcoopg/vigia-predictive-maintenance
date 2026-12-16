@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 import type {Flota, Maquina, Unidad} from './tipos';
-import {ESTADO, estados, eventos, type Estado, type Evento} from './estado';
+import {ORDEN, estados, eventos, type Estado, type Evento} from './estado';
 
 export type Viva = Maquina & {estados: Estado[]; eventos: Evento[]};
 export type Planta = {flota: Flota; maquinas: Viva[]; eventos: Evento[]; max: number};
@@ -28,7 +28,7 @@ export const usePlanta = () => useContext(Contexto);
 export const indice = (m: Maquina, t: number) => Math.min(m.life, m.startCycle + t) - 1;
 export function urgencia(a: Viva, b: Viva, t: number) {
   const i = indice(a, t), j = indice(b, t);
-  return ESTADO[a.estados[i]].orden - ESTADO[b.estados[j]].orden || a.datos.p50[i] - b.datos.p50[j] || a.name.localeCompare(b.name);
+  return ORDEN[a.estados[i]] - ORDEN[b.estados[j]] || a.datos.p50[i] - b.datos.p50[j] || a.name.localeCompare(b.name);
 }
 /** Parte útil de la etiqueta de un sensor: descripción y unidad por separado. */
 export function rotulo(label: string) {

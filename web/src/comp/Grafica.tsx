@@ -1,6 +1,6 @@
 import {memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent} from 'react';
 import type {Serie} from '../lib/tipos';
-import {ent} from '../lib/formato';
+import {useIdioma} from '../i18n';
 
 export type Linea = {nombre: string; y: Serie; clase: string; hasta?: number};
 type Props = {
@@ -30,6 +30,7 @@ function pasoX(max: number, w: number) {
 
 /** Gráfica de series por ciclo, con cursor al pasar el ratón, al tocar y con las flechas. */
 export const Grafica = memo(function Grafica(p: Props) {
+  const {tx, f: {ent}} = useIdioma();
   const [ref, w] = useAncho(), [foco, ponFoco] = useState<number | null>(null), id = useId();
   const M = p.mini ? {t: 6, r: 4, b: 4, l: 4} : {t: 14, r: 14, b: 26, l: 38};
   const X = (c: number) => M.l + ((c - 1) / Math.max(1, p.xMax - 1)) * (w - M.l - M.r);
@@ -66,7 +67,7 @@ export const Grafica = memo(function Grafica(p: Props) {
   const c = foco == null ? null : Math.min(foco, ciclo), px = c == null ? 0 : X(c);
   const ult = (l: Linea) => l.y[ciclo - 1];
   const paso = pasoX(p.xMax, w);
-  const resumen = `${p.titulo}. Ciclo ${ciclo}: ${p.lineas.map((l) => `${l.nombre} ${p.formato(ult(l))}`).join(', ')}.`;
+  const resumen = `${p.titulo}. ${tx.grafica.ciclo(ciclo)}: ${p.lineas.map((l) => `${l.nombre} ${p.formato(ult(l))}`).join(', ')}.`;
 
   return (
     <div ref={ref} className={`grafica${p.mini ? ' mini' : ''}`} style={{height: p.alto}}>
@@ -122,9 +123,9 @@ export const Grafica = memo(function Grafica(p: Props) {
       )}
       {c != null && (
         <div className="globo" style={px > w / 2 ? {right: w - px + 12} : {left: px + 12}}>
-          <strong>Ciclo {c}</strong>
+          <strong>{tx.grafica.ciclo(c)}</strong>
           {p.lineas.map((l) => <span key={l.nombre}><i className={l.clase} />{p.mini ? '' : l.nombre} <b>{p.formato(l.y[c - 1])}</b></span>)}
-          {banda && <span><i className="banda" />{banda.nombre} <b>{p.formato(banda.lo[c - 1])} a {p.formato(banda.hi[c - 1])}</b></span>}
+          {banda && <span><i className="banda" />{banda.nombre} <b>{tx.grafica.rango(p.formato(banda.lo[c - 1]), p.formato(banda.hi[c - 1]))}</b></span>}
         </div>
       )}
     </div>

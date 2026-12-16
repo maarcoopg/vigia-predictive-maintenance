@@ -2,10 +2,10 @@ import {useEffect, useRef} from 'react';
 import {motion, useReducedMotion} from 'motion/react';
 import {X} from 'lucide-react';
 import {Grafica} from './Grafica';
-import {NOMBRE, type Zona} from '../motor/perfil';
-import {nivel, TEXTO_NIVEL} from '../lib/color';
-import {dec, dec2, sigmas} from '../lib/formato';
-import {fraseDesv} from '../lib/frases';
+import type {Zona} from '../motor/perfil';
+import {nivel} from '../lib/color';
+import {useIdioma} from '../i18n';
+import {SENSORES_EN} from '../i18n/sensores';
 import {Ayuda} from './Ayuda';
 import {rotulo, usePlanta, type Viva} from '../lib/datos';
 
@@ -18,17 +18,17 @@ export function escala(series: (number | null)[][], ciclo: number): [number, num
 }
 
 export function SensorMini({maquina, clave, ciclo, dom, xMax}: {maquina: Viva; clave: string; ciclo: number; dom: [number, number]; xMax: number}) {
-  const {flota} = usePlanta(), s = flota.sensors[clave], y = maquina.datos.sensors[clave], {texto} = rotulo(s.label);
+  const {idioma, f} = useIdioma(), {flota} = usePlanta(), s = flota.sensors[clave], y = maquina.datos.sensors[clave], texto = idioma === 'en' ? SENSORES_EN[clave] : rotulo(s.label).texto;
   return (
     <li className="sensor">
-      <p><b>{s.name}</b><span>{texto}</span><output>{dec(y[ciclo - 1])}</output></p>
-      <Grafica mini titulo={`${s.name}, ${texto}`} lineas={[{nombre: s.name, y, clase: 'sensor'}]} ciclo={ciclo} xMax={xMax} dom={dom} marcasY={[0]} alto={58} formato={dec2} />
+      <p><b>{s.name}</b><span>{texto}</span><output>{f.dec(y[ciclo - 1])}</output></p>
+      <Grafica mini titulo={`${s.name}, ${texto}`} lineas={[{nombre: s.name, y, clase: 'sensor'}]} ciclo={ciclo} xMax={xMax} dom={dom} marcasY={[0]} alto={58} formato={f.dec2} />
     </li>
   );
 }
 
 export function PanelZona({zona, maquina, ciclo, xMax, onCierra}: {zona: Zona; maquina: Viva; ciclo: number; xMax: number; onCierra: () => void}) {
-  const {flota} = usePlanta(), quieto = useReducedMotion(), cerrar = useRef<HTMLButtonElement>(null);
+  const {tx, f} = useIdioma(), {flota} = usePlanta(), quieto = useReducedMotion(), cerrar = useRef<HTMLButtonElement>(null);
   const claves = Object.keys(flota.sensors).filter((k) => flota.sensors[k].zone === zona && maquina.datos.sensors[k]);
   const d = maquina.datos.zones[zona][ciclo - 1], n = nivel(d);
   const dom = escala(claves.map((k) => maquina.datos.sensors[k]), ciclo);
@@ -37,22 +37,19 @@ export function PanelZona({zona, maquina, ciclo, xMax, onCierra}: {zona: Zona; m
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, [onCierra]);
   return (
-    <motion.aside className="panel-zona" aria-label={`Sensores: ${NOMBRE[zona].largo}`}
+    <motion.aside className="panel-zona" aria-label={tx.panel.titulo(tx.zona[zona].largo)}
       initial={quieto ? {opacity: 0} : {opacity: 0, x: 36}} animate={{opacity: 1, x: 0}} exit={quieto ? {opacity: 0} : {opacity: 0, x: 24}}
       transition={{duration: 0.28, ease: [0.22, 1, 0.36, 1]}}>
       <header>
-        <h2>{NOMBRE[zona].largo}</h2>
-        <button type="button" ref={cerrar} onClick={onCierra} aria-label="Cerrar los sensores de la zona"><X size={18} /></button>
+        <h2>{tx.zona[zona].largo}</h2>
+        <button type="button" ref={cerrar} onClick={onCierra} aria-label={tx.panel.cerrar}><X size={18} /></button>
       </header>
-      <p className={`lectura-zona n${n}`}><b>{sigmas(d)}<Ayuda t="sigma" /></b> {fraseDesv(d)}</p>
+      <p className={`lectura-zona n${n}`}><b>{f.sigmas(d)}<Ayuda t="sigma" /></b> {tx.frases.desviacion[n]}</p>
       {claves.length ? (
         <ul>{claves.map((k) => <SensorMini key={k} maquina={maquina} clave={k} ciclo={ciclo} dom={dom} xMax={xMax} />)}</ul>
-      ) : <p className="nota">En esta máquina los sensores de la zona no varían y se han descartado.</p>}
-      <p className="nota">
-        Cada gráfica es un sensor: 0 es su valor habitual en esta condición de vuelo. La cifra de la zona es la de su sensor más
-        desviado, suavizada con los últimos 5 vuelos. Señala dónde mirar, no identifica una pieza averiada.
-      </p>
-      <span className="sr" role="status">{TEXTO_NIVEL[n]}</span>
+      ) : <p className="nota">{tx.panel.sinSensores}</p>}
+      <p className="nota">{tx.panel.nota}</p>
+      <span className="sr" role="status">{tx.nivel[n]}</span>
     </motion.aside>
   );
 }

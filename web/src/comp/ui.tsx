@@ -1,10 +1,12 @@
 import {useEffect, useRef, type ReactNode} from 'react';
 import {animate, useReducedMotion} from 'motion/react';
 import {Pause, Play, RotateCcw} from 'lucide-react';
-import {ESTADO, type Estado, type Prioridad} from '../lib/estado';
+import type {Estado, Prioridad} from '../lib/estado';
 import {usePlanta} from '../lib/datos';
 import {reloj, useReloj, VELOCIDADES} from '../lib/replay';
 import {Enlace} from '../lib/ruta';
+import {useIdioma} from '../i18n';
+import type {Idioma} from '../i18n/meta';
 import {Ayuda} from './Ayuda';
 
 /** Marca: la espiral blanca que llevan pintada las ojivas para saber si el fan está girando. */
@@ -29,7 +31,10 @@ export function Forma({tipo, tam = 16}: {tipo: Estado | Prioridad; tam?: number}
     </svg>
   );
 }
-export const Semaforo = ({estado}: {estado: Estado}) => <span className={`semaforo ${estado}`}><Forma tipo={estado} />{ESTADO[estado].texto}</span>;
+export function Semaforo({estado}: {estado: Estado}) {
+  const {tx} = useIdioma();
+  return <span className={`semaforo ${estado}`}><Forma tipo={estado} />{tx.estado[estado]}</span>;
+}
 
 /** Cifra que se desliza hasta su nuevo valor en lugar de saltar. */
 export function Cifra({valor, formato}: {valor: number; formato: (v: number) => string}) {
@@ -52,56 +57,58 @@ export function Interruptor({activo, onCambia, children}: {activo: boolean; onCa
 }
 
 // Secciones de la web. «corto» es el nombre que cabe en un móvil estrecho.
-const SECCIONES: {href: string; texto: string; corto?: string}[] = [
-  {href: '/', texto: 'Planta'},
-  {href: '/alarmas', texto: 'Alarmas'},
-  {href: '/ahorro', texto: 'Ahorro'},
-  {href: '/como-funciona', texto: 'Cómo funciona', corto: 'Método'},
-];
-export function Cabecera({ruta, pendientes}: {ruta: string; pendientes: number}) {
+const SECCIONES = [
+  {href: '/', texto: 'planta'},
+  {href: '/alarmas', texto: 'alarmas'},
+  {href: '/ahorro', texto: 'ahorro'},
+  {href: '/como-funciona', texto: 'como', corto: 'comoCorto'},
+] as const;
+export function Cabecera({ruta, idioma, pendientes}: {ruta: string; idioma: Idioma; pendientes: number}) {
+  const {tx} = useIdioma(), otro: Idioma = idioma === 'es' ? 'en' : 'es';
   return (
     <header className="cabecera">
       <Enlace href="/" className="marca"><Marca /><span>Vigía</span></Enlace>
-      <nav aria-label="Secciones">
+      <nav aria-label={tx.nav.secciones}>
         {SECCIONES.map((s) => {
           const aqui = s.href === '/' ? ruta === '/' || ruta.startsWith('/maquina') : ruta.startsWith(s.href);
           return (
             <Enlace key={s.href} href={s.href} aria-current={aqui ? 'page' : undefined}>
-              {s.corto ? <><span className="largo">{s.texto}</span><span className="corto">{s.corto}</span></> : s.texto}{s.href === '/alarmas' && pendientes > 0 && <span className="cuenta"><span className="sr">, sin reconocer: </span>{pendientes}</span>}
+              {'corto' in s ? <><span className="largo">{tx.nav[s.texto]}</span><span className="corto">{tx.nav[s.corto]}</span></> : tx.nav[s.texto]}{s.href === '/alarmas' && pendientes > 0 && <span className="cuenta"><span className="sr">{tx.nav.sinReconocer}</span>{pendientes}</span>}
             </Enlace>
           );
         })}
       </nav>
+      <Enlace href={ruta} a={otro} className="idioma" lang={otro} hrefLang={otro} aria-label={tx.comun.otroIdioma}>{otro.toUpperCase()}</Enlace>
     </header>
   );
 }
 
 export function Barra({motor}: {motor?: {nombre: string; ciclo: number}}) {
-  const {t, max, marcha, vel} = useReloj(), {eventos} = usePlanta();
+  const tx = useIdioma().tx.barra, {t, max, marcha, vel} = useReloj(), {eventos} = usePlanta();
   const marcas = eventos.filter((e) => e.t <= t && (e.prio === 'alta' || e.prio === 'media'));
   return (
-    <section className={`barra${motor ? " con-motor" : ""}`} aria-label="Control del replay">
-      <p className="aviso">Replay de datos simulados por la NASA</p>
+    <section className={`barra${motor ? " con-motor" : ""}`} aria-label={tx.control}>
+      <p className="aviso">{tx.aviso}</p>
       <div className="mandos">
-        <button type="button" className="principal" onClick={reloj.alternar} aria-label={marcha ? 'Pausar el replay' : 'Reproducir el replay'}>
+        <button type="button" className="principal" onClick={reloj.alternar} aria-label={marcha ? tx.pausar : tx.reproducir}>
           {marcha ? <Pause size={18} fill="currentColor" strokeWidth={0} /> : <Play size={18} fill="currentColor" strokeWidth={0} />}
         </button>
-        <button type="button" onClick={reloj.reiniciar} aria-label="Volver al inicio del replay"><RotateCcw size={17} /></button>
+        <button type="button" onClick={reloj.reiniciar} aria-label={tx.reiniciar}><RotateCcw size={17} /></button>
       </div>
       <div className="tiempo">
         <div className="marcas" aria-hidden="true">
           {marcas.map((e) => <i key={e.id} className={e.prio} style={{left: `${(e.t / max) * 100}%`}} />)}
         </div>
-        <input type="range" min={0} max={max} step={1} value={t} onChange={(e) => reloj.irA(+e.target.value)} aria-label="Posición del replay, en ciclos"
-          aria-valuetext={`${t} de ${max} ciclos`} style={{'--p': `${max ? (t / max) * 100 : 0}%`} as React.CSSProperties} />
+        <input type="range" min={0} max={max} step={1} value={t} onChange={(e) => reloj.irA(+e.target.value)} aria-label={tx.posicion}
+          aria-valuetext={tx.valor(t, max)} style={{'--p': `${max ? (t / max) * 100 : 0}%`} as React.CSSProperties} />
       </div>
       {motor
-        ? <p className="lectura"><b>{motor.nombre} · vuelo {motor.ciclo}</b> reloj de la flota +{t}<Ayuda t="reloj" /></p>
-        : <p className="lectura"><b>+{t}</b> de {max} vuelos del reloj de la flota<Ayuda t="reloj" /></p>}
-      <div className="velocidad" role="radiogroup" aria-label="Velocidad del replay">
+        ? <p className="lectura">{tx.motor(motor.nombre, motor.ciclo, t)}<Ayuda t="reloj" /></p>
+        : <p className="lectura">{tx.flota(t, max)}<Ayuda t="reloj" /></p>}
+      <div className="velocidad" role="radiogroup" aria-label={tx.velocidad}>
         {VELOCIDADES.map((v) => (
-          <button key={v} type="button" role="radio" aria-checked={vel === v} onClick={() => reloj.velocidad(v)} title={`${v} ${v === 1 ? 'ciclo' : 'ciclos'} por segundo`}>
-            ×{v}<span className="sr">, {v} ciclos por segundo</span>
+          <button key={v} type="button" role="radio" aria-checked={vel === v} onClick={() => reloj.velocidad(v)} title={tx.porSegundo(v)}>
+            ×{v}<span className="sr">{tx.porSegundoLeido(v)}</span>
           </button>
         ))}
       </div>
@@ -110,15 +117,13 @@ export function Barra({motor}: {motor?: {nombre: string; ciclo: number}}) {
 }
 
 export function Pie() {
+  const {tx, idioma} = useIdioma();
   return (
     <footer className="pie">
-      <p>
-        Datos: NASA C-MAPSS, simulación de motores turbofán llevados hasta el fallo (Saxena y Goebel, 2008). Ninguna lectura procede de
-        un motor en servicio y ninguna conclusión vale como criterio de mantenimiento.
-      </p>
+      <p>{tx.pie}</p>
       <p className="autor">
         Marco Padilla Gómez
-        <a href="https://maarcoopg.es" target="_blank" rel="noreferrer">maarcoopg.es</a>
+        <a href={idioma === 'en' ? 'https://maarcoopg.es/en' : 'https://maarcoopg.es'} target="_blank" rel="noreferrer">maarcoopg.es</a>
         <a href="https://github.com/maarcoopg" target="_blank" rel="noreferrer">github.com/maarcoopg</a>
       </p>
     </footer>

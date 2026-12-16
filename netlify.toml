@@ -7,6 +7,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# El inglés tiene su propia página para que la vista previa al compartir salga en inglés.
+[[redirects]]
+  from = "/en/*"
+  to = "/en.html"
+  status = 200
+
 # Rutas limpias: /maquina/:id y /alarmas las resuelve la aplicación.
 [[redirects]]
   from = "/*"

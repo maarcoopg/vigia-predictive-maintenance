@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {GLOSARIO, type Termino} from '../lib/glosario';
+import {useIdioma} from '../i18n';
+import type {Termino} from '../i18n/es';
 
 /**
  * Botón «?» junto a un término. Se abre al pulsar (ratón, dedo o teclado) y se cierra con Escape,
@@ -9,7 +10,7 @@ import {GLOSARIO, type Termino} from '../lib/glosario';
 export function Ayuda({t, claro = false}: {t: Termino; claro?: boolean}) {
   const [abierta, abre] = useState(false), [pos, ponPos] = useState<{left: number; top: number; arriba: boolean} | null>(null);
   const boton = useRef<HTMLButtonElement>(null), capa = useRef<HTMLDivElement>(null), id = useId();
-  const {titulo, texto} = GLOSARIO[t];
+  const {tx} = useIdioma(), {titulo, texto} = tx.glosario[t];
 
   const coloca = useCallback(() => {
     const b = boton.current?.getBoundingClientRect();
@@ -19,7 +20,7 @@ export function Ayuda({t, claro = false}: {t: Termino; claro?: boolean}) {
     const arriba = b.bottom + alto + 12 > innerHeight - 70 && b.top - alto - 12 > 0;
     ponPos({left, top: arriba ? b.top - alto - 8 : b.bottom + 8, arriba});
   }, []);
-  useLayoutEffect(() => { if (abierta) coloca(); }, [abierta, coloca]);
+  useLayoutEffect(() => { if (abierta) coloca(); }, [abierta, coloca, texto]);
   useEffect(() => {
     if (!abierta) return;
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); abre(false); boton.current?.focus(); } };
@@ -31,7 +32,7 @@ export function Ayuda({t, claro = false}: {t: Termino; claro?: boolean}) {
   return (
     <>
       <button type="button" ref={boton} className={`ayuda${claro ? ' claro' : ''}`} aria-expanded={abierta} aria-controls={abierta ? id : undefined}
-        aria-label={`Qué significa: ${titulo}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abre(!abierta); }}>
+        aria-label={tx.ayuda(titulo)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abre(!abierta); }}>
         <span aria-hidden="true">?</span>
       </button>
       {abierta && createPortal(

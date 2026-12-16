@@ -2,6 +2,7 @@ import type {CSSProperties, KeyboardEvent} from 'react';
 import * as P from './perfil';
 import type {Escalon, Modulo, P2, Zona} from './perfil';
 import {mezcla} from '../lib/color';
+import {useIdioma} from '../i18n';
 
 const pts = (p: P2[], s = 1) => p.map(([x, r]) => `${x.toFixed(3)},${(-r * s).toFixed(3)}`).join(' ');
 const camino = (p: P2[], s = 1) => `M${pts(p, s)}Z`;
@@ -49,6 +50,7 @@ type Props = {
 
 /** Sección longitudinal del motor. Sirve de miniatura y de respaldo cuando no hay 3D. */
 export default function MotorSVG({zonas, base, neutra, detalle, explotado, sel, onElige, titulo, className}: Props) {
+  const {tx} = useIdioma();
   const mueve = (m: Modulo): CSSProperties | undefined => {
     if (!detalle) return undefined;
     const [x] = P.SEPARA[m];
@@ -64,7 +66,7 @@ export default function MotorSVG({zonas, base, neutra, detalle, explotado, sel, 
       <path d={FIJO.tobera} fill={neutra ?? base} style={mueve('tobera')} className="modulo" />
       {ORDEN.map((z) => (
         <g key={z} style={mueve(z)} className={`modulo${onElige ? ' pulsable' : ''}${sel === z ? ' sel' : ''}${sel && sel !== z ? ' apagado' : ''}`}
-          {...(onElige ? {role: 'button', tabIndex: 0, 'aria-label': P.NOMBRE[z].largo, 'aria-pressed': sel === z, onClick: () => onElige(z), onKeyDown: tecla(z)} : {})}>
+          {...(onElige ? {role: 'button', tabIndex: 0, 'aria-label': tx.zona[z].largo, 'aria-pressed': sel === z, onClick: () => onElige(z), onKeyDown: tecla(z)} : {})}>
           <path d={detalle ? LLENO[z] : SILUETA[z]} fill={mezcla(base, zonas[z])} />
           {detalle && TAMBOR[z] && <path d={TAMBOR[z]} fill={mezcla(base, zonas[z])} opacity=".42" />}
           {detalle && ESTATOR[z] && <path d={ESTATOR[z]} fill={mezcla(base, zonas[z])} opacity=".5" />}

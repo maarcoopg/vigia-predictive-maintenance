@@ -21,4 +21,3 @@ export function mezcla(base: string, d: number | null | undefined) {
   return `rgb(${b.map((x, i) => Math.round(x + (rgb[i] - x) * k)).join(' ')})`;
 }
 export const nivel = (d: number | null | undefined) => ((d ?? 0) >= UMBRAL_ALTA ? 2 : (d ?? 0) >= UMBRAL_DESV ? 1 : 0);
-export const TEXTO_NIVEL = ['dentro de lo normal', 'sensores desviados', 'sensores muy desviados'];

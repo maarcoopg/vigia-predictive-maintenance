@@ -9,16 +9,6 @@ export type P2 = [number, number];
 
 export const ZONAS: Zona[] = ['fan', 'bypass', 'lpc', 'hpc', 'comb', 'hpt', 'lpt'];
 
-export const NOMBRE: Record<Zona, {largo: string; corto: string; sigla: string}> = {
-  fan: {largo: 'Fan', corto: 'Fan', sigla: 'FAN'},
-  bypass: {largo: 'Conducto de derivación', corto: 'Derivación', sigla: 'BYP'},
-  lpc: {largo: 'Compresor de baja presión', corto: 'Compresor baja', sigla: 'LPC'},
-  hpc: {largo: 'Compresor de alta presión', corto: 'Compresor alta', sigla: 'HPC'},
-  comb: {largo: 'Cámara de combustión', corto: 'Combustión', sigla: 'CC'},
-  hpt: {largo: 'Turbina de alta presión', corto: 'Turbina alta', sigla: 'HPT'},
-  lpt: {largo: 'Turbina de baja presión', corto: 'Turbina baja', sigla: 'LPT'},
-};
-
 /** Punto al que apunta el rótulo de cada zona: [x, radio]. */
 export const ANCLA: Record<Zona, P2> = {
   fan: [-1.5, 1.25], bypass: [-1.0, 1.75], lpc: [-0.72, 0.76], hpc: [0.5, 0.5],
