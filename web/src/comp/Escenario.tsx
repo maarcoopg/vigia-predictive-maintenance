@@ -2,9 +2,9 @@ import {useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNod
 import {Layers, Minimize2} from 'lucide-react';
 import type {Ancla, Encuadre, EscenaMotor} from '../motor/Escena';
 import MotorSVG from '../motor/MotorSVG';
-import {NOMBRE, ZONAS, type Zona} from '../motor/perfil';
-import {nivel, TEXTO_NIVEL} from '../lib/color';
-import {sigmas} from '../lib/formato';
+import {ZONAS, type Zona} from '../motor/perfil';
+import {nivel} from '../lib/color';
+import {useIdioma} from '../i18n';
 import {Ayuda} from './Ayuda';
 
 type Props = {
@@ -18,6 +18,7 @@ const hayWebGL = () => { try { return !!document.createElement('canvas').getCont
 
 /** Motor, rótulos con su línea de referencia y el hueco para el texto de cada vista. */
 export default function Escenario(p: Props) {
+  const {tx, f: {sigmas}} = useIdioma(), te = tx.escenario;
   const caja = useRef<HTMLDivElement>(null), texto = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLDivElement>(null);
   const escena = useRef<EscenaMotor | null>(null), lineas = useRef<SVGSVGElement>(null);
   const botones = useRef<Partial<Record<Zona, HTMLButtonElement | null>>>({});
@@ -97,11 +98,11 @@ export default function Escenario(p: Props) {
   useEffect(() => { if (previa.current !== p.clave) { previa.current = p.clave; escena.current?.rearmar(); } }, [p.clave]);
 
   return (
-    <section className={`escenario ${modo}${sel ? ' con-panel' : ''}${p.guia ? ' con-guia' : ''}${listo ? ' listo' : ''}`} hidden={modo === 'oculto'} aria-label="Motor en corte">
+    <section className={`escenario ${modo}${sel ? ' con-panel' : ''}${p.guia ? ' con-guia' : ''}${listo ? ' listo' : ''}`} hidden={modo === 'oculto'} aria-label={te.motor}>
       <div className="celda" ref={caja}>
         <div ref={lienzo} className="lienzo" />
-        {motor === 'svg' && <div className="plano" style={svgTop}><MotorSVG zonas={p.zonas} base="#8b9491" neutra="#5c6462" detalle explotado={explotado} sel={sel} onElige={(z) => onSel(z === sel ? null : z)} titulo="Sección del motor por zonas" /></div>}
-        {motor === 'espera' && <p className="cargando">Preparando el motor</p>}
+        {motor === 'svg' && <div className="plano" style={svgTop}><MotorSVG zonas={p.zonas} base="#8b9491" neutra="#5c6462" detalle explotado={explotado} sel={sel} onElige={(z) => onSel(z === sel ? null : z)} titulo={te.seccion} /></div>}
+        {motor === 'espera' && <p className="cargando">{te.preparando}</p>}
         {motor === '3d' && (
           <svg className="referencias" ref={lineas} aria-hidden="true">
             {ZONAS.map((z) => <g key={z} data-z={z} className={`n${nivel(p.zonas[z])}${sel === z ? ' sel' : ''}`}><path /><circle r="3" /></g>)}
@@ -109,17 +110,17 @@ export default function Escenario(p: Props) {
         )}
         <div ref={texto} className="texto">{p.children}</div>
         <button type="button" className="separa" onClick={() => p.onExplota(!explotado)} aria-pressed={explotado}>
-          {explotado ? <Minimize2 size={16} /> : <Layers size={16} />}{explotado ? 'Volver a montar' : 'Separar módulos'}
+          {explotado ? <Minimize2 size={16} /> : <Layers size={16} />}{explotado ? te.montar : te.separar}
         </button>
-        <p className="rotulos-titulo">Desviación de los sensores por zona<Ayuda t="sigma" /></p>
-        <div className="rotulos" role="group" aria-label="Zonas del motor">
+        <p className="rotulos-titulo">{te.desviacion}<Ayuda t="sigma" /></p>
+        <div className="rotulos" role="group" aria-label={te.zonas}>
           {ZONAS.map((z) => {
             const n = nivel(p.zonas[z]);
             return (
               <button key={z} type="button" ref={(b) => { botones.current[z] = b; }} className={`rotulo n${n}`} aria-pressed={sel === z}
                 onClick={() => onSel(sel === z ? null : z)} onPointerEnter={(e) => e.pointerType === 'mouse' && escena.current?.realzar(z)}
                 onPointerLeave={() => escena.current?.realzar(null)} onFocus={() => escena.current?.realzar(z)} onBlur={() => escena.current?.realzar(null)}>
-                <span>{NOMBRE[z].corto}</span><b>{sigmas(p.zonas[z])}</b><span className="sr">, {TEXTO_NIVEL[n]}</span>
+                <span>{tx.zona[z].corto}</span><b>{sigmas(p.zonas[z])}</b><span className="sr">, {tx.nivel[n]}</span>
               </button>
             );
           })}

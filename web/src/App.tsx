@@ -2,8 +2,10 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {AnimatePresence, LayoutGroup, MotionConfig} from 'motion/react';
 import {cargar, Contexto, indice, urgencia, type Planta} from './lib/datos';
 import {reloj, useReloj} from './lib/replay';
-import {leer, useRuta, Enlace} from './lib/ruta';
-import {NOMBRE, type Zona} from './motor/perfil';
+import {leer, sinIdioma, useRuta, Enlace} from './lib/ruta';
+import {pintaCabeza} from './lib/cabeza';
+import {useIdioma} from './i18n';
+import {ZONAS, type Zona} from './motor/perfil';
 import {Barra, Cabecera, Pie} from './comp/ui';
 import Escenario from './comp/Escenario';
 import {PanelZona} from './comp/PanelZona';
@@ -15,18 +17,19 @@ import VistaAhorro from './vistas/Ahorro';
 import {Guia, useGuia} from './comp/Guia';
 
 export default function App() {
+  const tx = useIdioma().tx.comun;
   const [planta, pon] = useState<Planta | null>(null), [fallo, ponFallo] = useState(false);
   const pide = useCallback(() => { ponFallo(false); cargar().then((p) => { reloj.iniciar(p.max); pon(p); }).catch(() => ponFallo(true)); }, []);
   useEffect(pide, [pide]);
   if (fallo) return (
-    <main className="mensaje"><h1>No se han podido cargar los datos</h1><p>Comprueba la conexión y vuelve a intentarlo.</p><button type="button" className="boton" onClick={pide}>Reintentar</button></main>
+    <main className="mensaje"><h1>{tx.falloTitulo}</h1><p>{tx.falloTexto}</p><button type="button" className="boton" onClick={pide}>{tx.reintentar}</button></main>
   );
-  if (!planta) return <main className="mensaje" aria-busy="true"><p>Cargando las series de los motores</p></main>;
+  if (!planta) return <main className="mensaje" aria-busy="true"><p>{tx.cargando}</p></main>;
   return <Contexto.Provider value={planta}><MotionConfig reducedMotion="user"><Sala planta={planta} /></MotionConfig></Contexto.Provider>;
 }
 
 function Sala({planta}: {planta: Planta}) {
-  const ruta = useRuta(), vista = leer(ruta), {t, vuelta} = useReloj();
+  const {idioma, tx} = useIdioma(), ruta = sinIdioma(useRuta()), vista = leer(ruta), {t, vuelta} = useReloj();
   const [zona, ponZona] = useState<Zona | null>(null), [explotado, explota] = useState(false), [real, ponReal] = useState(false);
   const [vistos, ponVistos] = useState<ReadonlySet<string>>(new Set());
   const [guia, ponGuia] = useGuia();
@@ -42,13 +45,14 @@ function Sala({planta}: {planta: Planta}) {
   const perdida = vista.nombre === 'perdida' || (vista.nombre === 'maquina' && !pedida);
   const maquina = pedida ?? orden[0];
   const i = indice(maquina, t), ciclo = i + 1, fin = ciclo >= maquina.life;
-  const zonas = useMemo(() => Object.fromEntries(Object.keys(NOMBRE).map((z) => [z, maquina.datos.zones[z as Zona][i]])) as Record<Zona, number | null>, [maquina, i]);
+  const zonas = useMemo(() => Object.fromEntries(ZONAS.map((z) => [z, maquina.datos.zones[z][i]])) as Record<Zona, number | null>, [maquina, i]);
 
   const modo = perdida || vista.nombre === 'alarmas' || vista.nombre === 'como' || vista.nombre === 'ahorro' ? 'oculto' : vista.nombre === 'maquina' ? 'maquina' : 'planta';
   useEffect(() => { ponZona(null); }, [ruta]);
   useEffect(() => {
-    document.title = pedida ? `${pedida.name} · Vigía` : vista.nombre === 'alarmas' ? 'Alarmas · Vigía' : vista.nombre === 'como' ? 'Cómo funciona · Vigía' : vista.nombre === 'ahorro' ? 'Ahorro · Vigía' : perdida ? 'Página no encontrada · Vigía' : 'Vigía · Mantenimiento predictivo de motores de avión';
-  }, [pedida, vista.nombre, perdida]);
+    const t = tx.titulos;
+    pintaCabeza(idioma, ruta, pedida ? pedida.name : vista.nombre === 'alarmas' ? t.alarmas : vista.nombre === 'como' ? t.como : vista.nombre === 'ahorro' ? t.ahorro : perdida ? t.perdida : null);
+  }, [idioma, tx, ruta, pedida, vista.nombre, perdida]);
   const primera = useRef(true);
   useEffect(() => { // al cambiar de vista, el foco va a su título
     if (primera.current) { primera.current = false; return; }
@@ -60,8 +64,8 @@ function Sala({planta}: {planta: Planta}) {
   const elige = useCallback((z: Zona | null) => ponZona(z), []);
   return (
     <LayoutGroup>
-      <a className="saltar" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus(); }}>Ir al contenido</a>
-      <Cabecera ruta={ruta} pendientes={pendientes} />
+      <a className="saltar" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus(); }}>{tx.comun.saltar}</a>
+      <Cabecera ruta={ruta} idioma={idioma} pendientes={pendientes} />
       <main id="contenido" tabIndex={-1} className={modo}>
         <Escenario clave={maquina.id} zonas={zonas} sel={zona} onSel={elige} explotado={explotado} onExplota={explota} regimen={fin ? 0.06 : 1} modo={modo} guia={guia && modo === 'planta'} extra={modo === 'planta' && <Guia visible={guia} onCierra={cierraGuia} />}
           panel={<AnimatePresence>{zona && modo !== 'oculto' && <PanelZona key={zona} zona={zona} maquina={maquina} ciclo={ciclo} xMax={ejeX(ciclo, maquina.life, real)} onCierra={cierra} />}</AnimatePresence>}>
@@ -73,7 +77,7 @@ function Sala({planta}: {planta: Planta}) {
         {vista.nombre === 'como' && <VistaComo />}
         {vista.nombre === 'ahorro' && <VistaAhorro />}
         {vista.nombre === 'alarmas' && <VistaAlarmas t={t} vistos={vistos} onVistos={ponVistos} real={real} onReal={ponReal} />}
-        {perdida && <div className="mensaje"><h1 tabIndex={-1}>Esta página no existe</h1><p>La dirección no corresponde a ninguna máquina ni sección.</p><Enlace href="/" className="boton">Ver la planta</Enlace></div>}
+        {perdida && <div className="mensaje"><h1 tabIndex={-1}>{tx.comun.perdidaTitulo}</h1><p>{tx.comun.perdidaTexto}</p><Enlace href="/" className="boton">{tx.comun.verPlanta}</Enlace></div>}
       </main>
       <Pie />
       <Barra motor={modo === 'maquina' ? {nombre: maquina.name, ciclo} : undefined} />

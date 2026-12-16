@@ -119,7 +119,10 @@ python -m vigia.export_web      # regenera esos JSON (después de run_lgbm, run_
 cd web
 npm ci
 npm run dev
+npm test                        # textos y páginas de la versión en inglés
 ```
+
+En inglés está en las mismas rutas con el prefijo `/en` ([versión en inglés](https://vigia-motores.netlify.app/en)). Los textos de los dos idiomas están en `web/src/i18n/`.
 
 Enseña 12 motores elegidos por una regla fija según el error del modelo, para incluir también los que predice peor. Todas las predicciones son de validación: el modelo no vio esos motores al entrenarse.
 

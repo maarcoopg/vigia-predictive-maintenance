@@ -495,3 +495,14 @@ h2 .ayuda, h3 .ayuda { vertical-align: 3px; font-size: 11px; }
   .comparacion .quien-barra small { font-size: 11.5px; }
 }
 .comparacion .oraculo .fallo { display: none; }
+
+/* ── Botón de idioma, en la esquina de la cabecera */
+.idioma { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 44px; min-height: 44px; margin-left: auto; border: 1px solid var(--linea-o); border-radius: 4px; background: rgb(20 24 26 / .72); color: var(--claro); font-size: 14px; text-decoration: none; transition: border-color .2s, background .2s; }
+.idioma:hover { border-color: var(--claro-2); background: var(--celda-2); }
+@media (max-width: 480px) { /* la cabecera hace sitio al botón: menos aire y la cuenta de alarmas, sobre la palabra */
+  .cabecera { gap: 4px; }
+  .cabecera nav a { position: relative; padding: 0 6px; }
+  .cabecera nav a .cuenta { position: absolute; top: -3px; right: -3px; margin: 0; min-width: 18px; padding: 0 4px; font-size: 11px; line-height: 16px; }
+  .idioma { margin-left: 0; }
+}
+@media (max-width: 350px) { .cabecera nav a { padding: 0 3px; font-size: 13px; } .idioma { min-width: 38px; } }

@@ -1,0 +1,20 @@
+/** Descripción en inglés de cada sensor de fleet.json, que viene en español. `npm test` comprueba que no falta ninguno. */
+export const SENSORES_EN: Record<string, string> = {
+  s2: 'Total temperature at low-pressure compressor outlet',
+  s3: 'Total temperature at high-pressure compressor outlet',
+  s4: 'Total temperature at low-pressure turbine outlet',
+  s6: 'Total pressure in bypass duct',
+  s7: 'Total pressure at high-pressure compressor outlet',
+  s8: 'Fan speed',
+  s9: 'Core speed',
+  s10: 'Engine pressure ratio',
+  s11: 'Static pressure at high-pressure compressor outlet',
+  s12: 'Ratio of fuel flow to Ps30',
+  s13: 'Corrected fan speed',
+  s14: 'Corrected core speed',
+  s15: 'Bypass ratio',
+  s16: 'Burner fuel-air ratio',
+  s17: 'Bleed enthalpy',
+  s20: 'High-pressure turbine coolant bleed',
+  s21: 'Low-pressure turbine coolant bleed',
+};
