@@ -117,13 +117,13 @@ export function Barra({motor}: {motor?: {nombre: string; ciclo: number}}) {
 }
 
 export function Pie() {
-  const {tx} = useIdioma();
+  const {tx, idioma} = useIdioma();
   return (
     <footer className="pie">
       <p>{tx.pie}</p>
       <p className="autor">
         Marco Padilla Gómez
-        <a href="https://maarcoopg.es" target="_blank" rel="noreferrer">maarcoopg.es</a>
+        <a href={idioma === 'en' ? 'https://maarcoopg.es/en' : 'https://maarcoopg.es'} target="_blank" rel="noreferrer">maarcoopg.es</a>
         <a href="https://github.com/maarcoopg" target="_blank" rel="noreferrer">github.com/maarcoopg</a>
       </p>
     </footer>
